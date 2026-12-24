@@ -15,6 +15,11 @@ class QueueNotOpen(AppError):
     detail = "Queue not found or not open"
 
 
+class CounterNotFound(AppError):
+    status_code = 404
+    detail = "Counter not found"
+
+
 class NoOneWaiting(AppError):
     status_code = 404
     detail = "No one waiting"

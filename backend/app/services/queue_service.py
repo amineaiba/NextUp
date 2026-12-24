@@ -7,12 +7,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import (
     AlreadyInQueue,
+    CounterNotFound,
     EntryNotCallable,
     EntryNotFound,
     NoOneWaiting,
     QueueNotOpen,
 )
-from app.models import Queue, QueueEntry
+from app.models import Counter, Queue, QueueEntry
 from app.models.enums import EntryStatus, QueueStatus
 
 
@@ -43,7 +44,8 @@ async def join_queue(db: AsyncSession, queue_id: uuid.UUID, email: str) -> Queue
 
     entry = QueueEntry(
         queue_id=queue_id,
-        email=email,
+        # The unique constraint compares exact text, so store one form only.
+        email=email.lower(),
         position=position,
         status=EntryStatus.WAITING,
     )
@@ -61,6 +63,14 @@ async def join_queue(db: AsyncSession, queue_id: uuid.UUID, email: str) -> Queue
 async def call_next(
     db: AsyncSession, queue_id: uuid.UUID, counter_id: uuid.UUID
 ) -> QueueEntry:
+    counter_stmt = (
+        select(Counter.id)
+        .join(Queue, Queue.service_id == Counter.service_id)
+        .where(Queue.id == queue_id, Counter.id == counter_id, Counter.is_active)
+    )
+    if (await db.execute(counter_stmt)).scalar_one_or_none() is None:
+        raise CounterNotFound
+
     # Guarded queue-pop: lock the oldest waiting row, skip rows already locked
     # by a concurrent call-next on another counter, then update it in the same
     # statement. Two staff at two counters can never grab the same person.
