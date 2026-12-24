@@ -64,3 +64,17 @@ FastAPI + async SQLAlchemy + PostgreSQL + Celery/Redis. Env-var config via `app/
 - Commit messages: subject line only, no body/description, unless the user explicitly asks for one.
 - Never add Codex/Anthropic as co-author or contributor. No `Co-Authored-By` trailer. The user is the sole author — this overrides the default commit template.
 - Be extra cautious with destructive/dangerous git commands (`reset --hard`, force push, discarding checkouts, etc.) — confirm before running, beyond the usual default caution.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels, names unchanged. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
