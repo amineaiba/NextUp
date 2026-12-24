@@ -10,4 +10,6 @@ CLAUDE.md
 # Local working docs (design notes, roadmap, architecture-for-agents).
 # When you write up the L1-L8 growth story for submission, that write-up
 # is the portfolio deliverable — track that file in git, don't leave it here.
-docs/
+docs/*
+!docs/agents/
+!docs/adr/
