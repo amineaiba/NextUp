@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { expect, test } from 'vitest'
@@ -18,11 +18,16 @@ const staff = { ...owner, id: 'a2', role: 'staff' }
 const nobody = { status: 401, body: { detail: 'Not logged in' } }
 const base = { 'GET /public/businesses/b1': { body: { name: 'Clinic', services: [] } } }
 
-function open(address: string) {
+function start(address: string) {
   const router = createMemoryRouter([{ Component: SessionRoot, children: staffRoutes }], {
     initialEntries: ['/before', address],
   })
   render(<RouterProvider router={router} />)
+  return router
+}
+
+function open(address: string) {
+  const router = start(address)
   return () => {
     const { pathname, search, hash } = router.state.location
     return pathname + search + hash
@@ -54,6 +59,20 @@ test('a staff route asks for log in, then opens that route', async () => {
   expect(address()).toBe('/setup?from=mail')
   expect(server.count(LOGIN)).toBe(1)
   expect(server.bodyOf(LOGIN)).toEqual({ email: 'lina@clinic.dz', password: 'long enough' })
+})
+
+test('the bare address opens the line, or log in, and Back leaves the app', async () => {
+  const server = fakeServer({ ...base, [ME]: nobody })
+  const router = start('/')
+  expect(await heading('Log in')).toBeVisible()
+  expect(screen.queryByText(/You were logged out/)).not.toBeInTheDocument()
+  await act(() => router.navigate(-1))
+  expect(router.state.location.pathname).toBe('/before')
+
+  cleanup()
+  server.answers[ME] = { body: staff }
+  start('/')
+  expect(await heading('Line')).toBeVisible()
 })
 
 test('log in opens the line screen, never another site', async () => {

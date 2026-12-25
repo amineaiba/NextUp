@@ -1,7 +1,9 @@
 import type { RouteObject } from 'react-router'
+import { GoTo } from '../ui/GoTo'
 
 /** Everything that needs to know who is logged in. */
 export const staffRoutes: RouteObject[] = [
+  { path: '/', element: <GoTo to="/work" /> },
   {
     path: '/login',
     lazy: async () => ({
