@@ -8,8 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import security
 from app.core.exceptions import BadCredentials
 from app.models import Account, LoginSession
+from app.services import rate_limit_service
 
 SESSION_LIFETIME = timedelta(days=30)
+EMAIL_FAILURES = 10
+ADDRESS_FAILURES = 100
+FAILURE_WINDOW = timedelta(minutes=15)
 # Checked when the email is unknown, so that answer takes as long as the others.
 _NO_ACCOUNT_HASH = security.hash_password(security.create_token())
 
@@ -27,7 +31,23 @@ def start_session(db: AsyncSession, account_id: uuid.UUID) -> str:
     return token
 
 
-async def log_in(db: AsyncSession, email: str, password: str) -> tuple[Account, str]:
+async def log_in(
+    db: AsyncSession, email: str, password: str, address: str
+) -> tuple[Account, str]:
+    # Counted before the check and taken back on success: counting only after a
+    # failure would let many guesses sent at once all pass.
+    hits = [
+        await rate_limit_service.hit(
+            db,
+            "login",
+            f"{address} {email.lower()}",
+            EMAIL_FAILURES,
+            FAILURE_WINDOW,
+        ),
+        await rate_limit_service.hit(
+            db, "login-address", address, ADDRESS_FAILURES, FAILURE_WINDOW
+        ),
+    ]
     stmt = select(Account).where(Account.email == email.lower())
     account = (await db.execute(stmt)).scalar_one_or_none()
     # Gives the pooled connection back while the slow hash runs.
@@ -44,6 +64,7 @@ async def log_in(db: AsyncSession, email: str, password: str) -> tuple[Account, 
             LoginSession.expires_at <= func.now(),
         )
     )
+    await rate_limit_service.forget(db, *hits)
     token = start_session(db, account.id)
     await db.commit()
     return account, token

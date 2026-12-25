@@ -1,4 +1,4 @@
-from fastapi import Cookie, Depends, Response
+from fastapi import Cookie, Depends, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -21,6 +21,10 @@ def set_session_cookie(response: Response, token: str, max_age: int = _MAX_AGE) 
         samesite="lax",
         secure=settings.cookie_secure,
     )
+
+
+def client_address(request: Request) -> str:
+    return request.client.host if request.client else ""
 
 
 async def current_account(

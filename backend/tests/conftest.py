@@ -41,7 +41,8 @@ async def client() -> AsyncGenerator[AsyncClient, None]:
 
     # https: the client only sends a Secure cookie back over https.
     async with AsyncClient(
-        transport=ASGITransport(app=app),
+        # Its own address: rate limits are saved, so tests must not share one.
+        transport=ASGITransport(app=app, client=(str(uuid.uuid4()), 123)),
         base_url="https://testserver",
         event_hooks={"response": [remember_business]},
     ) as http:

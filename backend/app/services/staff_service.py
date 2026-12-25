@@ -9,9 +9,11 @@ from app.core import security
 from app.core.exceptions import InviteNotFound, OwnerNotRemovable, StaffNotFound
 from app.models import Account, Invite, LoginSession
 from app.models.enums import AccountRole
-from app.services import account_service, session_service
+from app.services import account_service, rate_limit_service, session_service
 
 INVITE_LIFETIME = timedelta(days=7)
+ACCEPT_LIMIT = 10
+ACCEPT_WINDOW = timedelta(hours=1)
 
 
 async def create_invite(db: AsyncSession, business_id: uuid.UUID) -> str:
@@ -28,9 +30,17 @@ async def create_invite(db: AsyncSession, business_id: uuid.UUID) -> str:
 
 
 async def accept_invite(
-    db: AsyncSession, token: str, name: str, email: str, password: str
+    db: AsyncSession,
+    token: str,
+    name: str,
+    email: str,
+    password: str,
+    address: str,
 ) -> tuple[Account, str]:
     """Use up the invite, create the staff account and log it in."""
+    await rate_limit_service.hit(
+        db, "accept-invite", address, ACCEPT_LIMIT, ACCEPT_WINDOW
+    )
     password_hash = await asyncio.to_thread(security.hash_password, password)
 
     # One statement, so two people can never use the same invite.
