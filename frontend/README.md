@@ -1,0 +1,32 @@
+# NextUp web app
+
+One app, made for phones first. It talks only to the API, through `/api`.
+
+```bash
+npm ci
+npm run dev      # API_URL=http://localhost:8000 by default
+npm run check    # types
+npm test
+npm run build
+```
+
+To open it on a real phone in the same network: `npm run dev -- --host`.
+
+## Where things go
+
+- `src/api/`: every request, one file per concern. `client.ts` throws `ApiError` (the server said no) or `ConnectionError` (no usable answer). The screen turns them into words.
+- `src/api/usePolling.ts`: asks every 10 seconds, stops while the tab is hidden, and keeps the last data when a try fails. Pass `isFinal` when nothing can change any more.
+- `src/api/savedEntry.ts`: the entry this phone made at a business. Forget it when the entry is over.
+- `src/ui/`: shared parts. Look here first.
+- `src/features/<name>/`: screens, their hooks, and `words.ts` for text that depends on data.
+- `src/app/routes.tsx`: add a screen here, with `lazy`, so clients do not download staff code.
+
+## Patterns
+
+- Start a screen with `Page`. Its `action` is the main button, at the bottom of a phone. `tone="signal"` turns the whole screen yellow, also behind the status bar. Only for "called now".
+- A screen that says one thing is a `MessagePage`. `LoadingPage` and `LoadProblemPage` cover the first load.
+- Colors, sizes and corners are tokens in `src/styles/index.css`. The Tailwind defaults for colors, text sizes, weights, corners and shadows are off, so an unknown class does nothing.
+- Use `ms-`, `me-`, `ps-`, `pe-`, `text-start` and `text-end`, never left and right.
+- Tests fake only the network, with `fakeServer` in `src/test/server.ts`.
+
+The font is Atkinson Hyperlegible Next, cut to Latin and Latin Extended. Its license is next to it in `src/styles/fonts/OFL.txt`.

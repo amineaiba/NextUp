@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('./fonts/atkinson-hyperlegible-next.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@theme {
+  --color-*: initial;
+  --color-paper: #ffffff;
+  --color-floor: #eff1f3;
+  --color-ink: #000000;
+  --color-quiet: #545a61;
+  --color-edge: #848a91;
+  /* "This number is being called now", and nothing else. */
+  --color-signal: #ffc917;
+  --color-danger: #b3261e;
+
+  --font-*: initial;
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.35;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-headline: 2.5rem;
+  --text-headline--line-height: 1.05;
+  --text-headline--letter-spacing: -0.02em;
+
+  --font-weight-*: initial;
+  --font-weight-regular: 400;
+  --font-weight-control: 600;
+  --font-weight-strong: 750;
+
+  --radius-*: initial;
+  --radius-control: 10px;
+  --radius-sheet: 20px;
+
+  --shadow-*: initial;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+  }
+
+  /* On the root, so the color also reaches behind the phone's status bar. */
+  html[data-tone='signal'] {
+    background: var(--color-signal);
+  }
+
+  body {
+    @apply text-body text-ink;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+/* Shows up only when waiting takes long enough to need a word. */
+@utility late {
+  animation: late 0s 500ms backwards;
+}
+
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+}
