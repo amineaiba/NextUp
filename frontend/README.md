@@ -27,6 +27,8 @@ To open it on a real phone in the same network: `npm run dev -- --host`.
 - Start a screen with `Page`. Its `action` is the main button, at the bottom of a phone. `tone="signal"` turns the whole screen yellow, also behind the status bar. Only for "called now". Add `rises` when the call comes while the page is open.
 - A question or a set of actions over the page is a `Sheet`. Keep it mounted and change `open`, so the focus goes back to the button. `onClose` only asks: the parent decides.
 - A staff screen lives in `StaffShell`, which has the header, the `main` and the page sides. It does not use `Page`. Its column fills the height, so a main button can stick to the bottom.
+- A list the person also changes: call `edit` of `usePolling` after the server said yes, and the change shows at once. `change` must be safe on data that already has it.
+- The poster (`features/setup/Poster.tsx`) is sized in parts of its own width, so the screen shows what the printer makes.
 - An invite link is `/invite#<token>`.
 - A screen that says one thing is a `MessagePage`. `LoadingPage` and `LoadProblemPage` cover the first load.
 - The TV display (`features/display/`) does not use `Page`. Its layout is in `display.css`: sizes come from the screen, so four services fit without a scroll.

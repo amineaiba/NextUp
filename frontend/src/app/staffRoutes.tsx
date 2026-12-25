@@ -39,6 +39,12 @@ export const staffRoutes: RouteObject[] = [
             }),
           },
           {
+            path: '/setup/poster',
+            lazy: async () => ({
+              Component: (await import('../features/setup/PosterScreen')).PosterScreen,
+            }),
+          },
+          {
             path: '/staff',
             lazy: async () => ({
               Component: (await import('../features/staff/StaffScreen')).StaffScreen,

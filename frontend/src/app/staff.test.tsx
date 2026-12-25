@@ -19,7 +19,11 @@ const LOGOUT = 'POST /auth/logout'
 const owner = { id: 'a1', business_id: 'b1', name: 'Lina', email: 'lina@clinic.dz', role: 'owner' }
 const staff = { ...owner, id: 'a2', role: 'staff' }
 const nobody = { status: 401, body: { detail: 'Not logged in' } }
-const base = { 'GET /public/businesses/b1': { body: { name: 'Clinic', services: [] } } }
+const base = {
+  'GET /public/businesses/b1': { body: { name: 'Clinic', services: [] } },
+  'GET /services': { body: [] },
+  'GET /staff': { body: [] },
+}
 
 function start(address: string) {
   const router = createMemoryRouter([{ Component: SessionRoot, children: staffRoutes }], {
