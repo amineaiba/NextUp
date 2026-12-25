@@ -4,7 +4,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project state
 
-The backend core works. There is no login and no UI yet. `docs/roadmap.md` has the steps and their status.
+The backend works. The web app in `frontend/` has its base and the client's join screen. `docs/roadmap.md` has the steps and their status.
 
 Read `docs/architecture-essentials.md` first in a new session. `docs/architecture.md` is the full reference: the code as it is today, plus the rules we decided but did not build yet (section 6). These three files are gitignored (local only). In a git worktree, read them from the main checkout. `GLOSSARY.md` and `docs/adr/` are in git.
 
@@ -32,6 +32,23 @@ tests/
 ```
 
 **Hard rule:** routers never touch the DB directly. Router → service function → models → plain data → router wraps in schema. The atomic join logic lives in exactly one place (`joining_service.py`), callable from a route today and a retry job later.
+
+## Frontend
+
+`frontend/`: React, Vite, TypeScript strict, Tailwind 4. Structure and patterns: `frontend/README.md`.
+
+```
+src/app/       routes (every feature is lazy), shell, last-resort pages
+src/api/       the only place that calls fetch, one file per concern, usePolling
+src/ui/        small shared parts, no business logic
+src/features/  one folder per part of the app: screens, their hooks, their words
+src/styles/    design tokens and the font
+```
+
+- A feature never imports from another feature.
+- Yellow (`signal`) means "this number is being called now". Never use it for anything else.
+- Screen text says "line". Code says "queue".
+- Before a commit, in `frontend/`: `npm run check`, `npm test`, `npm run build`.
 
 ## Critical correctness point (the L8 lesson — do not get wrong)
 
