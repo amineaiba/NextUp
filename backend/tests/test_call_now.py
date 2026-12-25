@@ -54,6 +54,12 @@ async def test_an_old_finishes_changes_nothing(
     assert await _call(client, ids["counter"], first, None) == (200, second)
     assert await place(client, first) == (1, "waiting", 0)
 
+    # The counter is empty, but the screen still shows a client.
+    await press_next(client, ids["counter"], second)
+    await press_next(client, ids["counter"], first)
+    assert await _call(client, ids["counter"], second, first) == (200, None)
+    assert await place(client, second) == (2, "done", 0)
+
 
 async def test_a_client_who_cannot_be_called_leaves_the_current_one_unfinished(
     client: AsyncClient, sign_up_owner: SignUpOwner

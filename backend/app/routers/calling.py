@@ -27,7 +27,7 @@ async def call_next(
     return await calling_service.call_next(db, account, counter_id, body.finishes)
 
 
-@router.post("/{counter_id}/call", response_model=CalledEntryResponse)
+@router.post("/{counter_id}/call", response_model=CalledEntryResponse | None)
 async def call_client(
     counter_id: uuid.UUID,
     body: CallRequest,

@@ -41,7 +41,7 @@ async def call_client(
     counter_id: uuid.UUID,
     entry_id: uuid.UUID,
     finishes: uuid.UUID | None,
-) -> QueueEntry:
+) -> QueueEntry | None:
     """Call a chosen client out of order. Return the entry now at the counter."""
     counter = await counter_service.require_held(db, account, counter_id)
     current = await find_current(db, counter_id)
