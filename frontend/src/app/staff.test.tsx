@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, configure, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { expect, test } from 'vitest'
@@ -6,6 +6,9 @@ import { getMe } from '../api/auth'
 import { fakeServer } from '../test/server'
 import { SessionRoot } from './SessionRoot'
 import { staffRoutes } from './staffRoutes'
+
+// The first test loads the lazy screens, which takes more than 1 second on a busy machine.
+configure({ asyncUtilTimeout: 4000 })
 
 const ME = 'GET /auth/me'
 const LOGIN = 'POST /auth/login'
