@@ -66,6 +66,16 @@ class BusinessNotFound(AppError):
     detail = "Business not found"
 
 
+class NotAtCounter(AppError):
+    status_code = 409
+    detail = "This client is not at your counter"
+
+
+class CannotCall(AppError):
+    status_code = 409
+    detail = "This client cannot be called"
+
+
 class EntryNotFound(AppError):
     status_code = 404
     detail = "Entry not found"

@@ -10,6 +10,14 @@ class NextRequest(BaseModel):
     finishes: uuid.UUID | None
 
 
+class EntryRequest(BaseModel):
+    entry_id: uuid.UUID
+
+
+class CallRequest(NextRequest):
+    entry_id: uuid.UUID
+
+
 class CalledEntryResponse(EntryResponse):
     # Staff need it to call the person out loud.
     name: str

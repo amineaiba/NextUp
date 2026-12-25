@@ -1,7 +1,7 @@
 """clients join by name, one active entry per phone
 
 Revision ID: b7e2a9d41c63
-Revises: d8f3a6c25e71
+Revises: a1f4c7e90b52
 Create Date: 2026-12-25 00:00:00.000000
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = "b7e2a9d41c63"
-down_revision: Union[str, None] = "d8f3a6c25e71"
+down_revision: Union[str, None] = "a1f4c7e90b52"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

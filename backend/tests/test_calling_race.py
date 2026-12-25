@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import async_session
-from app.core.exceptions import NoLiveQueue
+from app.core.exceptions import CannotCall, NoLiveQueue
 from app.models import Account, Counter, Queue, QueueEntry
 from app.models.enums import EntryStatus, QueueStatus
 from app.services import (
@@ -93,6 +93,46 @@ async def test_ten_counters_pressing_next_get_ten_different_clients(
 
     assert {entry.id for entry in called} == set(joined)
     assert await _states(open_queue.id) == [EntryStatus.CALLED] * PEOPLE
+
+
+async def test_ten_counters_calling_the_same_client_get_it_once(
+    session: AsyncSession, open_queue: Queue
+):
+    accounts = await add_staff(session, open_queue, PEOPLE)
+    counters = [
+        Counter(label="Extra", service_id=open_queue.service_id, held_by_id=account.id)
+        for account in accounts
+    ]
+    session.add_all(counters)
+    await session.commit()
+    *_, wanted = await _join(open_queue.id, PEOPLE + 1)
+    # Each counter has a client, who must not be finished by a lost call.
+    busy = [
+        (account, counter.id, (await _next(account, counter.id)).id)
+        for account, counter in zip(accounts, counters, strict=True)
+    ]
+    connected = asyncio.Barrier(PEOPLE)
+
+    async def call(
+        account: Account, counter_id: uuid.UUID, current: uuid.UUID
+    ) -> QueueEntry:
+        async with async_session() as db:
+            await db.connection()
+            await connected.wait()
+            return await calling_service.call_client(
+                db, account, counter_id, wanted, current
+            )
+
+    results = await asyncio.gather(
+        *(call(*each) for each in busy), return_exceptions=True
+    )
+
+    refused = [result for result in results if isinstance(result, CannotCall)]
+    assert len(refused) == PEOPLE - 1
+    states = await _states(open_queue.id)
+    assert states.count(EntryStatus.DONE) == 1
+    assert states.count(EntryStatus.CALLED) == PEOPLE
+    assert states[-1] == EntryStatus.CALLED
 
 
 async def test_ten_taps_on_one_counter_finish_one_client(

@@ -2,10 +2,10 @@
 
 import uuid
 
-from sqlalchemy import func, select, update
+from sqlalchemy import ColumnElement, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import NoLiveQueue
+from app.core.exceptions import CannotCall, NoLiveQueue
 from app.models import Account, QueueEntry
 from app.models.enums import EntryStatus, QueueEventType
 from app.services import counter_service, event_service, queue_session_service
@@ -19,8 +19,8 @@ async def call_next(
 ) -> QueueEntry | None:
     """Return the entry now at the counter."""
     counter = await counter_service.require_held(db, account, counter_id)
-    current = await _find_current(db, counter_id)
-    if finishes != (current.id if current else None):
+    current = await find_current(db, counter_id)
+    if _is_stale(finishes, current):
         return current
 
     queue_id = await queue_session_service.lock_live_queue(db, counter.service_id)
@@ -35,7 +35,47 @@ async def call_next(
     return called
 
 
-async def _find_current(db: AsyncSession, counter_id: uuid.UUID) -> QueueEntry | None:
+async def call_client(
+    db: AsyncSession,
+    account: Account,
+    counter_id: uuid.UUID,
+    entry_id: uuid.UUID,
+    finishes: uuid.UUID | None,
+) -> QueueEntry | None:
+    """Call a chosen client out of order. Return the entry now at the counter."""
+    counter = await counter_service.require_held(db, account, counter_id)
+    current = await find_current(db, counter_id)
+    if _is_stale(finishes, current):
+        return current
+
+    queue_id = await queue_session_service.lock_live_queue(db, counter.service_id)
+    if queue_id is None:
+        raise NoLiveQueue
+    if current is not None:
+        await _finish(db, account, current)
+    # One conditional UPDATE: of two counters calling one client, only one matches.
+    called = await _mark_called(
+        db,
+        account,
+        counter_id,
+        QueueEventType.CALLED_OUT_OF_ORDER,
+        QueueEntry.id == entry_id,
+        QueueEntry.queue_id == queue_id,
+        QueueEntry.status.in_([EntryStatus.WAITING, EntryStatus.NO_SHOW]),
+    )
+    if called is None:
+        # Nothing is committed, so the current client is not finished either.
+        raise CannotCall
+    await db.commit()
+    return called
+
+
+def _is_stale(finishes: uuid.UUID | None, current: QueueEntry | None) -> bool:
+    """The screen that sent this no longer shows who is at the counter."""
+    return finishes != (current.id if current else None)
+
+
+async def find_current(db: AsyncSession, counter_id: uuid.UUID) -> QueueEntry | None:
     # Whatever its queue: a client can still be here after the queue ended.
     return await db.scalar(
         select(QueueEntry).where(
@@ -70,15 +110,27 @@ async def _call_first_waiting(
         .with_for_update(skip_locked=True)
         .scalar_subquery()
     )
+    return await _mark_called(
+        db, account, counter_id, QueueEventType.CALLED, QueueEntry.id == first_waiting
+    )
+
+
+async def _mark_called(
+    db: AsyncSession,
+    account: Account,
+    counter_id: uuid.UUID,
+    event_type: QueueEventType,
+    *which: ColumnElement[bool],
+) -> QueueEntry | None:
     entry = await db.scalar(
         update(QueueEntry)
-        .where(QueueEntry.id == first_waiting)
+        .where(*which)
         .values(status=EntryStatus.CALLED, counter_id=counter_id, called_at=func.now())
         .returning(QueueEntry)
         .execution_options(synchronize_session=False)
     )
     if entry is not None:
         event_service.add_event(
-            db, QueueEventType.CALLED, queue_id, entry.id, counter_id, account.id
+            db, event_type, entry.queue_id, entry.id, counter_id, account.id
         )
     return entry
