@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Link } from 'react-router'
 
 const SHAPE =
@@ -10,7 +10,7 @@ const LOOKS = {
   danger: 'bg-floor text-danger',
 }
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends ComponentProps<'button'> {
   look?: keyof typeof LOOKS
   /** The action is running: more taps do nothing, and the button keeps its focus. */
   busy?: boolean

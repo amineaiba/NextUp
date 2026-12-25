@@ -20,7 +20,7 @@ export function StaffHeader() {
 
   return (
     <>
-      <header className="flex flex-wrap items-center gap-x-6 bg-floor px-5 pt-[calc(env(safe-area-inset-top)+0.5rem)] md:px-10">
+      <header className="flex flex-wrap items-center gap-x-6 bg-floor px-5 pt-[calc(env(safe-area-inset-top)+0.5rem)] md:px-10 print:hidden">
         <p className="grow basis-40 py-2 text-lead font-strong md:grow-0 md:basis-auto">
           {business?.name}
         </p>

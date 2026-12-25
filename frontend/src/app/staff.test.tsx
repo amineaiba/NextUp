@@ -22,6 +22,7 @@ const nobody = { status: 401, body: { detail: 'Not logged in' } }
 const base = {
   'GET /public/businesses/b1': { body: { name: 'Clinic', services: [] } },
   'GET /services': { body: [] },
+  'GET /staff': { body: [] },
 }
 const LINE = 'No services yet'
 

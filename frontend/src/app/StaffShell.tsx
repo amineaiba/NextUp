@@ -28,7 +28,7 @@ function Frame() {
       <main
         ref={main}
         tabIndex={-1}
-        className="flex grow flex-col px-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none md:px-10"
+        className="flex grow flex-col px-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none md:px-10 print:p-0"
       >
         <Outlet />
       </main>

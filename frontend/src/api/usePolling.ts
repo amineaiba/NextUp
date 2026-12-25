@@ -11,6 +11,8 @@ export interface Polling<T> extends Answer<T> {
   updatedAt: number | null
   /** Ask now. The answer of a request already running is dropped: it is older. */
   refresh: () => void
+  /** Show a change the server already saved, and ask now. `change` may get data that has it. */
+  edit: (change: (data: T) => T) => void
 }
 
 interface PollingOptions<T> {
@@ -84,6 +86,14 @@ export function usePolling<T>(
   }, [key, intervalMs])
 
   const refresh = useCallback(() => askNow.current(), [])
+
+  function edit(change: (data: T) => T) {
+    setState((last) =>
+      last.key === key && last.data !== null ? { ...last, data: change(last.data) } : last,
+    )
+    refresh()
+  }
+
   const { data, error, updatedAt } = state.key === key ? state : EMPTY
-  return { data, error, updatedAt, refresh }
+  return { data, error, updatedAt, refresh, edit }
 }
