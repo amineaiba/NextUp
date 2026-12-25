@@ -48,15 +48,15 @@ export function mainAction({ queue, current, waiting }: Line): MainAction {
 /** The line after an own action, until the next answer of the server. */
 export function withCurrent(line: LineData, called: NamedEntry | null): LineData {
   const known = line.entries.find((entry) => entry.id === called?.id)
-  return {
-    ...line,
-    current: called && {
-      ...called,
-      no_show_count: known?.no_show_count ?? 0,
-      called_at: new Date().toISOString(),
-    },
-    entries: without(line.entries, line.current?.id),
+  const current = called && {
+    ...called,
+    no_show_count: known?.no_show_count ?? 0,
+    called_at: new Date().toISOString(),
   }
+  const entries = without(line.entries, line.current?.id)
+  // They joined after the last answer.
+  if (current && !known) entries.push({ ...current, counter_label: null })
+  return { ...line, current, entries }
 }
 
 export function without(entries: BoardEntry[], entryId: string | undefined): BoardEntry[] {
