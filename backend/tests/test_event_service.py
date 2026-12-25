@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.db import async_session
 from app.core.exceptions import (
     AlreadyInQueue,
     CounterNotFound,
@@ -16,13 +17,15 @@ from app.models.enums import QueueEventType
 from app.services import event_service, queue_service
 
 
-async def _events(session: AsyncSession, queue_id: uuid.UUID) -> list[tuple]:
+async def _events(queue_id: uuid.UUID) -> list[tuple]:
     stmt = (
         select(QueueEvent.event_type, QueueEvent.queue_entry_id, QueueEvent.counter_id)
         .where(QueueEvent.queue_id == queue_id)
         .order_by(QueueEvent.created_at)
     )
-    return [tuple(row) for row in await session.execute(stmt)]
+    # A new session sees only committed rows, like the next request would.
+    async with async_session() as db:
+        return [tuple(row) for row in await db.execute(stmt)]
 
 
 async def test_join_writes_a_joined_event(
@@ -30,9 +33,7 @@ async def test_join_writes_a_joined_event(
 ):
     entry = await queue_service.join_queue(session, open_queue.id, unique_email)
 
-    assert await _events(session, open_queue.id) == [
-        (QueueEventType.JOINED, entry.id, None)
-    ]
+    assert await _events(open_queue.id) == [(QueueEventType.JOINED, entry.id, None)]
 
 
 async def test_call_next_writes_a_called_event(
@@ -45,7 +46,7 @@ async def test_call_next_writes_a_called_event(
 
     await queue_service.call_next(session, open_queue.id, counter_id)
 
-    assert (await _events(session, open_queue.id))[1:] == [
+    assert (await _events(open_queue.id))[1:] == [
         (QueueEventType.CALLED, entry.id, counter_id)
     ]
 
@@ -61,7 +62,7 @@ async def test_mark_done_writes_a_done_event(
 
     await queue_service.mark_done(session, entry.id)
 
-    assert (await _events(session, open_queue.id))[2:] == [
+    assert (await _events(open_queue.id))[2:] == [
         (QueueEventType.DONE, entry.id, counter_id)
     ]
 
@@ -77,7 +78,7 @@ async def test_duplicate_join_writes_no_event(
     with pytest.raises(AlreadyInQueue):
         await queue_service.join_queue(session, queue_id, unique_email)
 
-    assert await _events(session, queue_id) == [(QueueEventType.JOINED, entry_id, None)]
+    assert await _events(queue_id) == [(QueueEventType.JOINED, entry_id, None)]
 
 
 async def test_call_next_on_empty_queue_writes_no_event(
@@ -86,7 +87,7 @@ async def test_call_next_on_empty_queue_writes_no_event(
     with pytest.raises(NoOneWaiting):
         await queue_service.call_next(session, open_queue.id, counter_id)
 
-    assert await _events(session, open_queue.id) == []
+    assert await _events(open_queue.id) == []
 
 
 async def test_call_next_with_wrong_counter_writes_no_event(
@@ -97,9 +98,7 @@ async def test_call_next_with_wrong_counter_writes_no_event(
     with pytest.raises(CounterNotFound):
         await queue_service.call_next(session, open_queue.id, uuid.uuid4())
 
-    assert await _events(session, open_queue.id) == [
-        (QueueEventType.JOINED, entry.id, None)
-    ]
+    assert await _events(open_queue.id) == [(QueueEventType.JOINED, entry.id, None)]
 
 
 async def test_mark_done_in_wrong_state_writes_no_event(
@@ -110,9 +109,7 @@ async def test_mark_done_in_wrong_state_writes_no_event(
     with pytest.raises(EntryNotCallable):
         await queue_service.mark_done(session, entry.id)
 
-    assert await _events(session, open_queue.id) == [
-        (QueueEventType.JOINED, entry.id, None)
-    ]
+    assert await _events(open_queue.id) == [(QueueEventType.JOINED, entry.id, None)]
 
 
 async def test_failing_event_is_not_a_duplicate_join_and_saves_nothing(
@@ -145,4 +142,4 @@ async def test_database_accepts_every_event_type(
 
     await session.commit()
 
-    assert len(await _events(session, open_queue.id)) == 13
+    assert len(await _events(open_queue.id)) == 13
