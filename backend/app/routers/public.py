@@ -15,8 +15,17 @@ router = APIRouter(prefix="/public", tags=["public"])
 
 
 @router.get("/businesses/{business_id}", response_model=BusinessPage)
-async def get_business_page(business_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    return await business_page_service.get_page(db, business_id)
+async def get_business_page(
+    business_id: uuid.UUID,
+    response: Response,
+    phone: str | None = Cookie(None, alias=PHONE_COOKIE),
+    db: AsyncSession = Depends(get_db),
+):
+    page = await business_page_service.get_page(db, business_id)
+    # Before the first join, so a double tap on it already comes from one phone.
+    if not phone:
+        set_phone_cookie(response, security.create_token())
+    return page
 
 
 @router.post("/queues/{queue_id}/join", response_model=EntryResponse, status_code=201)
