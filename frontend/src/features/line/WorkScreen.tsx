@@ -15,10 +15,12 @@ import { useLineActions } from './useLineActions'
 import { useLineData } from './useLineData'
 import type { Workplace } from './usePlaces'
 import { useTapGuard } from './useTapGuard'
-import { describeQueue, nameOf } from './words'
+import { describeOtherQueue, describeQueue, nameOf } from './words'
 
 type OpenSheet =
-  | { kind: 'options' | 'end' | 'add' }
+  | { kind: 'add' }
+  /** `queueId` is the line it was opened for. */
+  | { kind: 'options' | 'end'; queueId: string | null }
   | { kind: 'added'; entry: NamedEntry }
   | { kind: 'client'; entry: BoardEntry }
 
@@ -41,11 +43,14 @@ export function WorkScreen({ workplace, onLost, onChangeCounter }: WorkScreenPro
   const line = data && readLine(data)
   const main = line && mainAction(line)
   const shownSheet = sheet && ('entry' in sheet ? `${sheet.kind} ${sheet.entry.id}` : sheet.kind)
-  const guarded = useTapGuard(`${line?.current?.id} ${main?.label} ${shownSheet}`)
+  const guarded = useTapGuard(
+    [line?.current?.id, main?.label, line?.queue?.id, line?.queue?.status, shownSheet].join(' '),
+  )
 
   if (!line || !main) return failed ? <LoadProblem onRetry={refresh} /> : <Loading />
 
   const { queue, current } = line
+  const queueId = queue?.id ?? null
   const chosen =
     sheet?.kind === 'client'
       ? [...line.waiting, ...line.out].find(({ id }) => id === sheet.entry.id)
@@ -53,6 +58,12 @@ export function WorkScreen({ workplace, onLost, onChangeCounter }: WorkScreenPro
   if (sheet?.kind === 'client' && !chosen && !busy) {
     setSheet(null)
     actions.say({ text: `${nameOf(sheet.entry)} was called at another counter or left the line.` })
+  }
+
+  // A colleague ended or opened a line: these buttons must never act on another one.
+  if (sheet && 'queueId' in sheet && sheet.queueId !== queueId && !busy) {
+    setSheet(null)
+    actions.say({ text: describeOtherQueue(sheet.queueId) })
   }
 
   const close = guarded(() => !busy && setSheet(null))
@@ -75,7 +86,7 @@ export function WorkScreen({ workplace, onLost, onChangeCounter }: WorkScreenPro
               <bdi>{workplace.counter.label}</bdi>. {describeQueue(queue)}
             </p>
           </div>
-          <TextButton onClick={() => setSheet({ kind: 'options' })}>Options</TextButton>
+          <TextButton onClick={() => setSheet({ kind: 'options', queueId })}>Options</TextButton>
         </div>
         {failed && (
           <div className="mt-4">
@@ -126,7 +137,7 @@ export function WorkScreen({ workplace, onLost, onChangeCounter }: WorkScreenPro
         line={line}
         busy={busy}
         onChangeQueue={(from, action) => run(() => actions.changeQueue(from, action))}
-        onAskToEnd={guarded(() => setSheet({ kind: 'end' }))}
+        onAskToEnd={guarded(() => setSheet({ kind: 'end', queueId }))}
         onChangeCounter={guarded(onChangeCounter)}
         onClose={close}
       />

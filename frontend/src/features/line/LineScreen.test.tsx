@@ -151,6 +151,25 @@ test('says it when nobody was called', async () => {
   expect(await screen.findByText(/Nobody was called/, { ignore: '[role=status]' })).toBeVisible()
 })
 
+test('a client who joined after the last poll is still in the line at a no-show', async () => {
+  const joined = { ...person(9, 'Walid'), status: 'called' }
+  const server = fakeServer({
+    ...working,
+    [CURRENT]: { body: null },
+    [NEXT]: { body: joined },
+    'POST /counters/c1/no-show': { body: { ...joined, status: 'waiting' } },
+  })
+  open()
+  await button('Call next')
+  server.answers[CURRENT] = 'offline'
+  await press('Call next')
+  await atCounter('9 Walid')
+  await press('No-show')
+  expect(
+    await screen.findByText('9 Walid moved to the last place.', { ignore: '[role=status]' }),
+  ).toBeVisible()
+})
+
 test('a poll from before the action does not bring the old client back', async () => {
   let answerPoll = (_: { body: unknown }) => {}
   const server = fakeServer({ ...working, [NEXT]: { body: { ...omar, status: 'called' } } })
@@ -250,6 +269,39 @@ test('adding a client shows their number, and keeps the name when it fails', asy
   await press('Done')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
+
+test('adding after the line ended says so and keeps the name', async () => {
+  const server = fakeServer({ ...working })
+  open()
+  await press('Add a client')
+  await userEvent.type(screen.getByLabelText('Name'), 'Walid')
+  server.answers[QUEUE] = { status: 404 }
+  await pollNow()
+  await press('Add to the line')
+  expect(await screen.findByRole('alert')).toHaveTextContent('The line takes no new clients now.')
+  expect(screen.getByLabelText('Name')).toHaveValue('Walid')
+})
+
+test.each(['Options', 'End the line'])(
+  'a new line opened by a colleague closes a sheet of the old one: %s',
+  async (last) => {
+    const server = fakeServer({ ...working, 'GET /queues/q2/entries': { body: [sara] } })
+    open()
+    await press('Options')
+    if (last !== 'Options') await press(last)
+    server.answers[QUEUE] = { body: { id: 'q2', service_id: 's1', status: 'open' } }
+    await pollNow()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(
+      screen.getByText(/That line has already ended/, { ignore: '[role=status]' }),
+    ).toBeVisible()
+
+    // Asked again, it is about the new line.
+    await press('Options')
+    await press('End the line')
+    expect(screen.getByRole('dialog')).toHaveTextContent('1 client still waits')
+  },
+)
 
 test('ending asks first, says who still waits, and keeps the client at the counter', async () => {
   const server = fakeServer({

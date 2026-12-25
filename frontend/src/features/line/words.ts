@@ -14,6 +14,13 @@ export function describeQueue(queue: Queue | null): string {
   return queue.status === 'open' ? 'The line is open.' : 'New clients cannot join.'
 }
 
+/** The options were opened for this queue, and it is not the live one any more. */
+export function describeOtherQueue(openedFor: string | null): string {
+  return openedFor
+    ? 'That line has already ended, so nothing was changed.'
+    : 'Someone else opened the line.'
+}
+
 export function describeWaiting(count: number): string {
   return count === 0 ? 'Nobody waiting' : `${count} waiting`
 }
