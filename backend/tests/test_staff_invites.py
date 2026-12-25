@@ -144,10 +144,15 @@ async def test_a_used_email_does_not_use_up_the_invite(
 
 
 async def test_ten_people_with_one_invite_make_one_account(
-    client: AsyncClient, sign_up_owner: SignUpOwner
+    client: AsyncClient, sign_up_owner: SignUpOwner, monkeypatch: pytest.MonkeyPatch
 ):
     owner = await sign_up_owner()
     token = await _invite(client)
+    # A real hash per caller spreads them out and hides a race.
+    hashed = security.hash_password("correct horse")
+    monkeypatch.setattr(security, "hash_password", lambda _: hashed)
+    # Opening a connection is slow too, so fill the pool first.
+    await asyncio.gather(*(_staff_count(owner["business_id"]) for _ in range(10)))
 
     responses = await asyncio.gather(
         *(_accept(client, _person(token)) for _ in range(10))
