@@ -22,7 +22,7 @@ export function ServiceList({ page, staleSince }: ServiceListProps) {
             >
               <span className="text-lead font-control">{service.name}</span>{' '}
               <span className="shrink-0 text-end">
-                <span className="block text-title font-strong tabular-nums">{service.waiting}</span>{' '}
+                <span className="block text-title font-strong">{service.waiting}</span>{' '}
                 waiting
               </span>
             </Link>
