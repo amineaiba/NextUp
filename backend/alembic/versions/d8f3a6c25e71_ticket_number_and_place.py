@@ -1,7 +1,7 @@
 """ticket number and place, one called entry per counter
 
 Revision ID: d8f3a6c25e71
-Revises: b4e8c1d27a93
+Revises: c9e2f4a17b36
 Create Date: 2026-12-25 00:00:00.000000
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = "d8f3a6c25e71"
-down_revision: Union[str, None] = "b4e8c1d27a93"
+down_revision: Union[str, None] = "c9e2f4a17b36"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
