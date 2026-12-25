@@ -35,7 +35,7 @@ export function PosterScreen() {
           <div className="-mx-5 bg-floor p-5 md:mx-0 lg:row-span-2 print:m-0 print:bg-paper print:p-0">
             <Poster businessName={data.name} address={address} />
           </div>
-          <div className="sticky bottom-0 mt-auto bg-paper pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:static lg:mt-0 print:hidden">
+          <div className="mt-auto lg:mt-0 print:hidden">
             <Button onClick={() => print()}>Print the poster</Button>
           </div>
         </>
