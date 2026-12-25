@@ -25,6 +25,7 @@ To open it on a real phone in the same network: `npm run dev -- --host`.
 
 - Start a screen with `Page`. Its `action` is the main button, at the bottom of a phone. `tone="signal"` turns the whole screen yellow, also behind the status bar. Only for "called now".
 - A screen that says one thing is a `MessagePage`. `LoadingPage` and `LoadProblemPage` cover the first load.
+- The TV display (`features/display/`) does not use `Page`. Its layout is in `display.css`: sizes come from the screen, so four services fit without a scroll.
 - Colors, sizes and corners are tokens in `src/styles/index.css`. The Tailwind defaults for colors, text sizes, weights, corners and shadows are off, so an unknown class does nothing.
 - Use `ms-`, `me-`, `ps-`, `pe-`, `text-start` and `text-end`, never left and right.
 - Tests fake only the network, with `fakeServer` in `src/test/server.ts`.

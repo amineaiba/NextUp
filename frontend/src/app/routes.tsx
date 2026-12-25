@@ -21,6 +21,12 @@ export const router = createBrowserRouter([
           Component: (await import('../features/ticket/TicketScreen')).TicketScreen,
         }),
       },
+      {
+        path: '/tv/:businessId',
+        lazy: async () => ({
+          Component: (await import('../features/display/DisplayScreen')).DisplayScreen,
+        }),
+      },
       { path: '*', Component: NotFound },
     ],
   },
