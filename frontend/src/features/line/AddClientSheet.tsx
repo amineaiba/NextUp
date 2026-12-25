@@ -9,6 +9,8 @@ import { TextField } from '../../ui/TextField'
 import { TicketNumber } from '../../ui/TicketNumber'
 import { describeProblem } from './words'
 
+const NO_NEW_CLIENTS = 'The line takes no new clients now.'
+
 interface AddClientSheetProps {
   open: boolean
   queueId: string | undefined
@@ -36,18 +38,19 @@ export function AddClientSheet(props: AddClientSheetProps) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || !queueId) return
+    if (busy) return
     const name = String(new FormData(event.currentTarget).get('client')).trim()
     setNameError(name ? null : 'Write a name to call out.')
     setProblem(null)
     if (!name) return
+    if (!queueId) return setProblem(NO_NEW_CLIENTS)
     setBusy(true)
     try {
       onAdded(await addEntry(queueId, name))
     } catch (error) {
       const status = error instanceof ApiError ? error.status : null
       if (status === 422) setNameError('This name does not work. Write it in another way.')
-      else setProblem(status === 409 ? 'The line takes no new clients now.' : describeProblem(error))
+      else setProblem(status === 409 ? NO_NEW_CLIENTS : describeProblem(error))
       if (status !== 422) onUnsure()
     } finally {
       setBusy(false)
