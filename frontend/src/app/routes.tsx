@@ -23,6 +23,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: '/tv/:businessId',
+        lazy: async () => ({
+          Component: (await import('../features/display/DisplayScreen')).DisplayScreen,
+        }),
+      },
+      {
         lazy: async () => ({ Component: (await import('./SessionRoot')).SessionRoot }),
         children: staffRoutes,
       },
