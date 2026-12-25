@@ -1,12 +1,13 @@
 import uuid
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict
 
 from app.models.enums import EntryStatus, QueueStatus
+from app.schemas.fields import Name
 
 
 class JoinRequest(BaseModel):
-    email: EmailStr
+    name: Name
 
 
 class EntryResponse(BaseModel):
@@ -20,3 +21,5 @@ class EntryResponse(BaseModel):
 class PlaceResponse(EntryResponse):
     queue_status: QueueStatus
     people_ahead: int
+    service_name: str
+    counter_label: str | None

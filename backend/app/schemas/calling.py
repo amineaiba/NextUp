@@ -1,6 +1,6 @@
 import uuid
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 
 from app.schemas.entry import EntryResponse
 
@@ -12,4 +12,4 @@ class NextRequest(BaseModel):
 
 class CalledEntryResponse(EntryResponse):
     # Staff need it to call the person out loud.
-    email: EmailStr
+    name: str

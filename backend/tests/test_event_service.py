@@ -6,7 +6,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import async_session
-from app.core.exceptions import AlreadyInQueue
 from app.models import Account, Queue, QueueEntry, QueueEvent, Service
 from app.models.enums import AccountRole, QueueEventType
 from app.services import entry_service, event_service
@@ -23,33 +22,30 @@ async def _events(queue_id: uuid.UUID) -> list[tuple]:
         return [tuple(row) for row in await db.execute(stmt)]
 
 
-async def test_join_writes_a_joined_event(
-    session: AsyncSession, open_queue: Queue, unique_email: str
-):
-    entry = await entry_service.join_queue(session, open_queue.id, unique_email)
+async def _join(db: AsyncSession, queue_id: uuid.UUID, phone: str) -> QueueEntry:
+    entry, _ = await entry_service.join_queue(
+        db, queue_id, "Lina", phone, str(uuid.uuid4())
+    )
+    return entry
+
+
+async def test_join_writes_a_joined_event(session: AsyncSession, open_queue: Queue):
+    entry = await _join(session, open_queue.id, str(uuid.uuid4()))
 
     assert await _events(open_queue.id) == [(QueueEventType.JOINED, entry.id, None)]
 
 
-async def test_duplicate_join_writes_no_event(
-    session: AsyncSession, open_queue: Queue, unique_email: str
-):
-    # Read once: the rollback inside join_queue expires open_queue.
-    queue_id = open_queue.id
-    entry = await entry_service.join_queue(session, queue_id, unique_email)
-    entry_id = entry.id
+async def test_joining_twice_writes_one_event(session: AsyncSession, open_queue: Queue):
+    queue_id, phone = open_queue.id, str(uuid.uuid4())
+    entry = await _join(session, queue_id, phone)
 
-    with pytest.raises(AlreadyInQueue):
-        await entry_service.join_queue(session, queue_id, unique_email)
+    await _join(session, queue_id, phone)
 
-    assert await _events(queue_id) == [(QueueEventType.JOINED, entry_id, None)]
+    assert await _events(queue_id) == [(QueueEventType.JOINED, entry.id, None)]
 
 
-async def test_failing_event_is_not_a_duplicate_join_and_saves_nothing(
-    session: AsyncSession,
-    open_queue: Queue,
-    unique_email: str,
-    monkeypatch: pytest.MonkeyPatch,
+async def test_failing_event_is_not_a_second_join_and_saves_nothing(
+    session: AsyncSession, open_queue: Queue, monkeypatch: pytest.MonkeyPatch
 ):
     queue_id = open_queue.id
     add_event = event_service.add_event
@@ -60,7 +56,7 @@ async def test_failing_event_is_not_a_duplicate_join_and_saves_nothing(
     monkeypatch.setattr(event_service, "add_event", add_broken_event)
 
     with pytest.raises(IntegrityError):
-        await entry_service.join_queue(session, queue_id, unique_email)
+        await _join(session, queue_id, str(uuid.uuid4()))
 
     await session.rollback()
     entries = select(QueueEntry.id).where(QueueEntry.queue_id == queue_id)

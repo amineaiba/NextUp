@@ -1,5 +1,3 @@
-import uuid
-
 import pytest
 from httpx import AsyncClient, Response
 
@@ -39,8 +37,8 @@ async def _open(client: AsyncClient, service_id: str) -> str:
 
 
 async def _join(client: AsyncClient, queue_id: str) -> Response:
-    body = {"email": f"{uuid.uuid4()}@test.dev"}
-    return await client.post(f"/queues/{queue_id}/join", json=body)
+    client.cookies.delete("phone")
+    return await client.post(f"/public/queues/{queue_id}/join", json={"name": "Lina"})
 
 
 async def _change(client: AsyncClient, queue_id: str, action: str) -> tuple:

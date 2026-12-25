@@ -61,14 +61,19 @@ class CounterNotHeld(AppError):
     detail = "You do not hold this counter"
 
 
-class AlreadyInQueue(AppError):
-    status_code = 409
-    detail = "This email is already in this queue"
+class BusinessNotFound(AppError):
+    status_code = 404
+    detail = "Business not found"
 
 
 class EntryNotFound(AppError):
     status_code = 404
     detail = "Entry not found"
+
+
+class EntryNotActive(AppError):
+    status_code = 409
+    detail = "You are not in this queue any more"
 
 
 class EmailTaken(AppError):

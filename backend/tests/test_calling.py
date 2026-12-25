@@ -20,7 +20,8 @@ async def test_next_finishes_the_current_client_and_calls_the_next(
 ):
     await sign_up_owner()
     ids = await set_up_room(client)
-    first, second = [await join(client, ids["queue"]) for _ in range(2)]
+    first = await join(client, ids["queue"], "Amel")
+    second = await join(client, ids["queue"])
 
     called = await client.post(
         f"/counters/{ids['counter']}/next", json={"finishes": None}
@@ -31,7 +32,7 @@ async def test_next_finishes_the_current_client_and_calls_the_next(
         "id": first,
         "ticket_number": 1,
         "status": "called",
-        "email": called.json()["email"],
+        "name": "Amel",
     }
     assert await press_next(client, ids["counter"], first) == (200, second)
     assert await entry_state(client, first) == "done"
