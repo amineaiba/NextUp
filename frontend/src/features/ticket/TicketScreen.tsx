@@ -14,7 +14,8 @@ export function TicketScreen() {
 }
 
 function Ticket({ entryId }: { entryId: string }) {
-  const { ticket, isUnknown, failed, updatedAt, refresh, markLeft } = useTicket(entryId)
+  const { ticket, isUnknown, sawTheCall, failed, updatedAt, refresh, markLeft } =
+    useTicket(entryId)
   useTurnSignal(ticket && titleOf(ticket.state, ticket.place), ticket?.state.kind === 'called')
 
   function renderScreen() {
@@ -28,12 +29,16 @@ function Ticket({ entryId }: { entryId: string }) {
     if (!ticket) return failed ? <LoadProblemPage onRetry={refresh} /> : <LoadingPage />
 
     const { place, state } = ticket
-    if (state.kind === 'over') return <EndedTicket place={place} reason={state.reason} />
+    const notice = failed && <StaleNotice updatedAt={updatedAt} />
+    if (state.kind === 'over') {
+      return <EndedTicket place={place} reason={state.reason} notice={notice} />
+    }
     return (
       <ActiveTicket
         place={place}
         state={state}
-        notice={failed && <StaleNotice updatedAt={updatedAt} />}
+        sawTheCall={sawTheCall}
+        notice={notice}
         action={
           <LeaveLine
             entryId={entryId}

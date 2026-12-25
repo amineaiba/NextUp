@@ -190,6 +190,15 @@ test.each([
   expect(readSavedEntry('b1')).toBeNull()
 })
 
+test('a no-show can join again, and the ticket is kept while staff can still call it', async () => {
+  saveEntry('b1', 'e1')
+  const out = { ...place, status: 'no_show' }
+  fakeServer({ [PAGE]: business(checkup), [TICKET]: { body: out } })
+  openPage()
+  expect(await nameField()).toBeVisible()
+  expect(readSavedEntry('b1')).toBe('e1')
+})
+
 test('no connection: the ticket is not forgotten, and the page can try again', async () => {
   saveEntry('b1', 'e1')
   const server = fakeServer({ [PAGE]: 'offline', [TICKET]: 'offline' })

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { expect, test, vi } from 'vitest'
@@ -87,7 +87,7 @@ test('after a no-show: says the last place and the risk of a second one', async 
 
 test.each([
   ['done', {}, 'Your turn is finished', null],
-  ['no_show', {}, 'You are out of the line', 'Join again'],
+  ['no_show', { queue_status: 'ended' }, 'You are out of the line', 'Join again'],
   ['left', {}, 'You left the line', 'Join again'],
   ['removed', {}, 'The staff took you out of the line', 'Join again'],
   ['waiting', { queue_status: 'ended' }, 'This line has ended', 'See the open lines'],
@@ -148,15 +148,48 @@ test('leaving that fails says so, and one that comes too late shows how it ended
   expect(await screen.findByRole('heading', { name: /The staff took you out/ })).toBeVisible()
 })
 
-test('a call closes the question about leaving', async () => {
-  const server = fakeServer({ [TICKET]: waiting })
+test('while leaving runs only a call closes the question, and a late error is not kept', async () => {
+  let answerLeave = (_: 'offline') => {}
+  const slowLeave = new Promise<'offline'>((resolve) => (answerLeave = resolve))
+  const server = fakeServer({ [TICKET]: waiting, [LEAVE]: slowLeave })
   openTicket()
   await number()
   await userEvent.click(button('Leave the line'))
+  await userEvent.click(screen.getAllByRole('button', { name: 'Leave the line' }).at(-1)!)
+
+  const dialog = screen.getByRole('dialog')
+  await userEvent.click(button('Stay in the line'))
+  fireEvent(dialog, new Event('cancel', { cancelable: true }))
+  await userEvent.click(dialog)
+  expect(dialog).toBeVisible()
+
   server.answers[TICKET] = called
   await pollNow()
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(dialog).not.toBeVisible()
   expect(screen.getByText('Counter A')).toBeVisible()
+
+  await act(async () => answerLeave('offline'))
+  server.answers[TICKET] = waiting
+  await pollNow()
+  expect(dialog).not.toBeVisible()
+  await userEvent.click(button('Leave the line'))
+  expect(dialog).toBeVisible()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('out after two no-shows, then called again: the page turns to the call', async () => {
+  saveEntry('b1', 'e1')
+  const out = { body: { ...place, status: 'no_show', no_show_count: 2, people_ahead: 0 } }
+  const server = fakeServer({ [TICKET]: out })
+  openTicket()
+  expect(await screen.findByRole('heading', { name: 'You are out of the line' })).toBeVisible()
+
+  server.answers[TICKET] = called
+  await pollNow()
+  expect(await number()).toBeVisible()
+  expect(said()).toHaveTextContent('It is your turn. Go to Counter A.')
+  expect(document.documentElement).toHaveAttribute('data-rising')
+  expect(readSavedEntry('b1')).toBe('e1')
 })
 
 test('an unknown ticket has a clear page', async () => {

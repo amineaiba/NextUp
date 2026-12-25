@@ -40,3 +40,8 @@ export function isActive(place: EntryPlace): boolean {
     place.queue_status !== 'ended' && (place.status === 'waiting' || place.status === 'called')
   )
 }
+
+/** Nothing can change any more. Staff can still call a no-show until the line ends. */
+export function isFinished(place: EntryPlace): boolean {
+  return !isActive(place) && (place.status !== 'no_show' || place.queue_status === 'ended')
+}

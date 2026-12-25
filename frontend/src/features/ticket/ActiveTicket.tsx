@@ -10,14 +10,19 @@ import { describeAhead, explainPlace } from './words'
 interface ActiveTicketProps {
   place: EntryPlace
   state: Exclude<TicketState, { kind: 'over' }>
+  sawTheCall: boolean
   notice: ReactNode
   action: ReactNode
 }
 
 /** Waiting and called share this page, so the number stays where it is at the call. */
-export function ActiveTicket({ place, state, notice, action }: ActiveTicketProps) {
+export function ActiveTicket({ place, state, sawTheCall, notice, action }: ActiveTicketProps) {
   return (
-    <Page tone={state.kind === 'called' ? 'signal' : 'paper'} action={action}>
+    <Page
+      tone={state.kind === 'called' ? 'signal' : 'paper'}
+      rises={sawTheCall}
+      action={action}
+    >
       <p className="text-lead font-control">{place.service_name}</p>
       <h1 className="mt-6">
         <span className="mb-3 block text-lead">Your number</span>{' '}
