@@ -7,10 +7,19 @@ from app.core.db import get_db
 from app.models import Account
 from app.routers.deps import current_account
 from app.schemas.calling import CallRequest, EntryRequest, NextRequest
-from app.schemas.entry import StaffEntryResponse
+from app.schemas.entry import CurrentClient, StaffEntryResponse
 from app.services import called_client_service, calling_service
 
 router = APIRouter(prefix="/counters", tags=["calling"])
+
+
+@router.get("/{counter_id}/current", response_model=CurrentClient | None)
+async def get_current(
+    counter_id: uuid.UUID,
+    account: Account = Depends(current_account),
+    db: AsyncSession = Depends(get_db),
+):
+    return await calling_service.get_current(db, account, counter_id)
 
 
 @router.post("/{counter_id}/next", response_model=StaffEntryResponse | None)

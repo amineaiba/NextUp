@@ -35,6 +35,11 @@ class StaffEntryResponse(EntryResponse):
     name: str
 
 
+class CurrentClient(StaffEntryResponse):
+    no_show_count: int
+    called_at: datetime
+
+
 class BoardEntry(StaffEntryResponse):
     no_show_count: int
     counter_label: str | None
