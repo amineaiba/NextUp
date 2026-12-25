@@ -13,3 +13,4 @@ CLAUDE.md
 docs/*
 !docs/agents/
 !docs/adr/
+.claude/reports/
