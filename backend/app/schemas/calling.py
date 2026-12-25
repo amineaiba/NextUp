@@ -2,8 +2,6 @@ import uuid
 
 from pydantic import BaseModel
 
-from app.schemas.entry import EntryResponse
-
 
 class NextRequest(BaseModel):
     # Required, even as null: it is what makes a double tap safe.
@@ -16,8 +14,3 @@ class EntryRequest(BaseModel):
 
 class CallRequest(NextRequest):
     entry_id: uuid.UUID
-
-
-class CalledEntryResponse(EntryResponse):
-    # Staff need it to call the person out loud.
-    name: str

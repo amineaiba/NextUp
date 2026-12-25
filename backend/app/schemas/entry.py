@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
@@ -23,3 +24,14 @@ class PlaceResponse(EntryResponse):
     people_ahead: int
     service_name: str
     counter_label: str | None
+
+
+class StaffEntryResponse(EntryResponse):
+    # Staff need it to call the person out loud.
+    name: str
+
+
+class BoardEntry(StaffEntryResponse):
+    no_show_count: int
+    counter_label: str | None
+    called_at: datetime | None

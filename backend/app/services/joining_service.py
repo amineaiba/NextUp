@@ -8,15 +8,20 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import security
-from app.core.exceptions import QueueNotOpen
-from app.models import Queue, QueueEntry
+from app.core.exceptions import QueueNotOpen, WrongQueueState
+from app.models import Account, Queue, QueueEntry
 from app.models.enums import (
     ACTIVE_STATUSES,
     EntryStatus,
     QueueEventType,
     QueueStatus,
 )
-from app.services import event_service, queue_session_service, rate_limit_service
+from app.services import (
+    business_rows,
+    event_service,
+    queue_session_service,
+    rate_limit_service,
+)
 
 JOINS_PER_ADDRESS = 20
 JOIN_WINDOW = timedelta(minutes=1)
@@ -38,6 +43,8 @@ async def join_queue(
     # as a duplicate join.
     try:
         entry = await _insert_entry(db, queue_id, name, phone_hash)
+        if entry is None:
+            raise QueueNotOpen
     except IntegrityError:
         # A second tap got in first. Rolling back also undoes the bump above, so
         # no ticket number is burned.
@@ -53,9 +60,25 @@ async def join_queue(
     return entry, True
 
 
+async def add_entry(
+    db: AsyncSession, account: Account, queue_id: uuid.UUID, name: str
+) -> QueueEntry:
+    """A client without a phone, added by staff."""
+    await business_rows.get_queue(db, account.business_id, queue_id)
+    entry = await _insert_entry(db, queue_id, name, None)
+    if entry is None:
+        raise WrongQueueState
+    event_service.add_event(
+        db, QueueEventType.ADDED, queue_id, entry.id, account_id=account.id
+    )
+    await db.commit()
+    return entry
+
+
 async def _insert_entry(
     db: AsyncSession, queue_id: uuid.UUID, name: str, phone_hash: str | None
-) -> QueueEntry:
+) -> QueueEntry | None:
+    """None when the queue takes no new clients."""
     # One statement, no read-then-write: two clients joining the same second
     # can never be handed the same number or place.
     stmt = (
@@ -71,7 +94,7 @@ async def _insert_entry(
     )
     given = (await db.execute(stmt)).one_or_none()
     if given is None:
-        raise QueueNotOpen
+        return None
 
     entry = QueueEntry(
         queue_id=queue_id,
