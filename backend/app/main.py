@@ -3,13 +3,15 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.core.db import engine
 from app.core.exceptions import AppError
 from app.core.logging import setup_logging
-from app.routers import auth, queues
+from app.routers import auth, queues, setup
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -24,11 +26,25 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 app = FastAPI(title="Virtual Queue", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(queues.router)
+app.include_router(setup.router)
 
 
 @app.exception_handler(AppError)
 async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+
+@app.exception_handler(RequestValidationError)
+async def handle_validation_error(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    # FastAPI's own answer echoes the input: a typed password would come back, and
+    # a lone surrogate cannot be encoded, which turns the 422 into a 500.
+    errors = [
+        {key: value for key, value in error.items() if key != "input"}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
 
 @app.exception_handler(IntegrityError)

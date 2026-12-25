@@ -1,17 +1,9 @@
 import uuid
-from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.enums import AccountRole
-
-# The pattern refuses the NUL character, which PostgreSQL cannot store.
-Name = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True, min_length=1, max_length=80, pattern=r"^[^\x00]*$"
-    ),
-]
+from app.schemas.fields import Name
 
 
 class SignupRequest(BaseModel):
