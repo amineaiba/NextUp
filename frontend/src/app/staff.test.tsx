@@ -19,7 +19,11 @@ const LOGOUT = 'POST /auth/logout'
 const owner = { id: 'a1', business_id: 'b1', name: 'Lina', email: 'lina@clinic.dz', role: 'owner' }
 const staff = { ...owner, id: 'a2', role: 'staff' }
 const nobody = { status: 401, body: { detail: 'Not logged in' } }
-const base = { 'GET /public/businesses/b1': { body: { name: 'Clinic', services: [] } } }
+const base = {
+  'GET /public/businesses/b1': { body: { name: 'Clinic', services: [] } },
+  'GET /services': { body: [] },
+}
+const LINE = 'No services yet'
 
 function start(address: string) {
   const router = createMemoryRouter([{ Component: SessionRoot, children: staffRoutes }], {
@@ -75,7 +79,7 @@ test('the bare address opens the line, or log in, and Back leaves the app', asyn
   cleanup()
   server.answers[ME] = { body: staff }
   start('/')
-  expect(await heading('Line')).toBeVisible()
+  expect(await heading(LINE)).toBeVisible()
 })
 
 test('log in opens the line screen, never another site', async () => {
@@ -84,7 +88,7 @@ test('log in opens the line screen, never another site', async () => {
   await heading('Log in')
   await fillLogin()
   await press('Log in')
-  expect(await heading('Line')).toBeVisible()
+  expect(await heading(LINE)).toBeVisible()
   expect(address()).toBe('/work')
 })
 
@@ -110,7 +114,7 @@ test('an invite makes a staff account, and its token leaves the address', async 
   await heading('Create your staff account')
   await fillNewAccount()
   await press('Create the account')
-  expect(await heading('Line')).toBeVisible()
+  expect(await heading(LINE)).toBeVisible()
   expect(address()).toBe('/work')
   expect(server.bodyOf(ACCEPT)).toMatchObject({ token: 'secret', name: 'Lina' })
 })
@@ -144,7 +148,7 @@ test('a session that dies goes to log in once, and the late answers change nothi
 test('staff see only the line, the owner has three links', async () => {
   fakeServer({ ...base, [ME]: { body: staff } })
   const address = open('/setup')
-  expect(await heading('Line')).toBeVisible()
+  expect(await heading(LINE)).toBeVisible()
   expect(address()).toBe('/work')
   expect(await screen.findByText('Clinic')).toBeVisible()
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
@@ -187,7 +191,7 @@ test.each([
 
   server.answers[LOGIN] = { body: owner }
   await press('Log in')
-  expect(await heading('Line')).toBeVisible()
+  expect(await heading(LINE)).toBeVisible()
 })
 
 test('each mistake is next to its field, and the first one has the focus', async () => {
@@ -235,5 +239,5 @@ test('no connection at the start is not a log out', async () => {
   const retry = await screen.findByRole('button', { name: 'Try again' })
   server.answers[ME] = { body: owner }
   await userEvent.click(retry)
-  expect(await heading('Line')).toBeVisible()
+  expect(await heading(LINE)).toBeVisible()
 })

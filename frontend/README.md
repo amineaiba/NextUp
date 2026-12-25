@@ -29,6 +29,8 @@ To open it on a real phone in the same network: `npm run dev -- --host`.
 - A staff screen lives in `StaffShell`, which has the header, the `main` and the page sides. It does not use `Page`. Its column fills the height, so a main button can stick to the bottom.
 - An invite link is `/invite#<token>`.
 - A screen that says one thing is a `MessagePage`. `LoadingPage` and `LoadProblemPage` cover the first load.
+- `wide:` is for two columns: wide and high enough, so not a phone on its side.
+- The line screen (`features/line/`) sends what the person saw, and `useTapGuard` drops the second tap of a double tap. Any new button there goes through it.
 - The TV display (`features/display/`) does not use `Page`. Its layout is in `display.css`: sizes come from the screen, so four services fit without a scroll.
 - Colors, sizes and corners are tokens in `src/styles/index.css`. The Tailwind defaults for colors, text sizes, weights, corners and shadows are off, so an unknown class does nothing.
 - Use `ms-`, `me-`, `ps-`, `pe-`, `text-start` and `text-end`, never left and right.

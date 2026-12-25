@@ -20,7 +20,7 @@ export function fakeServer(answers: Record<string, Answer | Promise<Answer>>) {
     const answer = await answers[`${method} ${path}`]
     if (!answer) throw new Error(`No fake answer for ${method} ${path}`)
     if (answer === 'offline') throw new TypeError('Failed to fetch')
-    return new Response(JSON.stringify(answer.body ?? {}), {
+    return new Response(JSON.stringify(answer.body === undefined ? {} : answer.body), {
       status: answer.status ?? 200,
       headers: answer.headers,
     })

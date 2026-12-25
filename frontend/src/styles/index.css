@@ -7,6 +7,9 @@
   font-display: swap;
 }
 
+/* Room for two columns. A phone on its side is wide too, but not high enough. */
+@custom-variant wide (@media (width >= 48rem) and (height >= 40rem));
+
 @theme {
   --color-*: initial;
   --color-paper: #ffffff;

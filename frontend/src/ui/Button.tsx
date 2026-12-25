@@ -14,11 +14,14 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   look?: keyof typeof LOOKS
   /** The action is running: more taps do nothing, and the button keeps its focus. */
   busy?: boolean
+  /** Nothing to do now. It keeps its place and its focus. */
+  off?: boolean
 }
 
 export function Button({
   look = 'primary',
   busy = false,
+  off = false,
   type = 'button',
   onClick,
   ...rest
@@ -28,9 +31,9 @@ export function Button({
       {...rest}
       type={type}
       aria-busy={busy}
-      aria-disabled={busy}
-      onClick={(event) => (busy ? event.preventDefault() : onClick?.(event))}
-      className={`${SHAPE} ${LOOKS[look]}`}
+      aria-disabled={busy || off}
+      onClick={(event) => (busy || off ? event.preventDefault() : onClick?.(event))}
+      className={`${SHAPE} ${off ? 'bg-floor text-quiet' : LOOKS[look]}`}
     />
   )
 }
