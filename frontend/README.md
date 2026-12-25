@@ -23,7 +23,8 @@ To open it on a real phone in the same network: `npm run dev -- --host`.
 
 ## Patterns
 
-- Start a screen with `Page`. Its `action` is the main button, at the bottom of a phone. `tone="signal"` turns the whole screen yellow, also behind the status bar. Only for "called now".
+- Start a screen with `Page`. Its `action` is the main button, at the bottom of a phone. `tone="signal"` turns the whole screen yellow, also behind the status bar. Only for "called now". The yellow rises when an open page changes to it.
+- A question or a set of actions over the page is a `Sheet`. Keep it mounted and change `open`, so the focus goes back to the button.
 - A screen that says one thing is a `MessagePage`. `LoadingPage` and `LoadProblemPage` cover the first load.
 - Colors, sizes and corners are tokens in `src/styles/index.css`. The Tailwind defaults for colors, text sizes, weights, corners and shadows are off, so an unknown class does nothing.
 - Use `ms-`, `me-`, `ps-`, `pe-`, `text-start` and `text-end`, never left and right.

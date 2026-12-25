@@ -4,13 +4,15 @@ interface PageProps {
   children: ReactNode
   /** The main action. On a phone it stays at the bottom of the screen. */
   action?: ReactNode
-  /** `signal` turns the whole screen yellow: this number is being called now. */
+  /** `signal` turns the whole screen yellow: this number is being called now.
+   * The yellow rises only when an open page changes, not on first load. */
   tone?: 'paper' | 'signal'
 }
 
 /** One phone-width screen. On a wide screen it keeps to the left third. */
 export function Page({ children, action, tone = 'paper' }: PageProps) {
   const main = useRef<HTMLElement>(null)
+  const lastTone = useRef(tone)
 
   // A change of screen removes the focused element. Give the focus to the new screen.
   useEffect(() => {
@@ -23,6 +25,9 @@ export function Page({ children, action, tone = 'paper' }: PageProps) {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', getComputedStyle(root).backgroundColor)
+    // After reading the color above, because the rise starts from paper.
+    root.toggleAttribute('data-rising', tone === 'signal' && lastTone.current === 'paper')
+    lastTone.current = tone
   }, [tone])
 
   return (

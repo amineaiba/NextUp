@@ -44,6 +44,22 @@
   --radius-sheet: 20px;
 
   --shadow-*: initial;
+
+  --animate-move-up: move-up 250ms ease-out;
+  --animate-fade-away: fade-away 250ms ease-out forwards;
+
+  /* The parent sets how far, in marks and in the width of one. */
+  @keyframes move-up {
+    from {
+      transform: translateX(calc(var(--gone) * var(--slot)));
+    }
+  }
+
+  @keyframes fade-away {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
@@ -55,6 +71,21 @@
   /* On the root, so the color also reaches behind the phone's status bar. */
   html[data-tone='signal'] {
     background: var(--color-signal);
+  }
+
+  /* The page stays paper until the yellow has covered it. */
+  html[data-rising] {
+    animation: stay-paper 450ms step-end;
+  }
+
+  html[data-rising] body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-signal);
+    transform-origin: bottom;
+    animation: rise 450ms ease-out;
   }
 
   body {
@@ -79,6 +110,18 @@
       animation-duration: 1ms !important;
       transition: none !important;
     }
+  }
+}
+
+@keyframes stay-paper {
+  from {
+    background: var(--color-paper);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
   }
 }
 
