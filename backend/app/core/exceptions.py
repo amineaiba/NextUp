@@ -76,6 +76,11 @@ class CannotCall(AppError):
     detail = "This client cannot be called"
 
 
+class AlreadyHasNewPlace(AppError):
+    status_code = 409
+    detail = "This client already has a new place in the queue"
+
+
 class EntryNotFound(AppError):
     status_code = 404
     detail = "Entry not found"
