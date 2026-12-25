@@ -8,12 +8,14 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core import security
 from app.core.db import async_session, engine
 from app.main import app
-from app.models import Business, Counter, Queue, Service
-from app.models.enums import QueueStatus
+from app.models import Account, Business, Counter, Queue, Service
+from app.models.enums import AccountRole, QueueStatus
 
 SignUpOwner = Callable[..., Awaitable[dict[str, str]]]
+LogInStaff = Callable[[str], Awaitable[None]]
 
 
 @pytest_asyncio.fixture
@@ -73,6 +75,31 @@ def sign_up_owner(client: AsyncClient) -> SignUpOwner:
         return {"password": body["password"], **response.json()}
 
     return sign_up
+
+
+@pytest.fixture
+def log_in_staff(client: AsyncClient) -> LogInStaff:
+    """Add a staff account to a business and leave the client logged in as them."""
+
+    async def log_in(business_id: str) -> None:
+        email, password = f"{uuid.uuid4()}@test.dev", "correct horse"
+        async with async_session() as db:
+            db.add(
+                Account(
+                    business_id=uuid.UUID(business_id),
+                    name="Nadia Staff",
+                    email=email,
+                    password_hash=security.hash_password(password),
+                    role=AccountRole.STAFF,
+                )
+            )
+            await db.commit()
+        response = await client.post(
+            "/auth/login", json={"email": email, "password": password}
+        )
+        assert response.status_code == 200, response.text
+
+    return log_in
 
 
 @pytest_asyncio.fixture

@@ -31,6 +31,10 @@ The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=fals
 | POST | `/auth/login` | log in |
 | POST | `/auth/logout` | log out |
 | GET | `/auth/me` | who is logged in |
+| GET, POST | `/services` | list services, owner creates one |
+| PATCH | `/services/{service_id}` | owner renames a service |
+| GET, POST | `/services/{service_id}/counters` | list counters, owner creates one |
+| PATCH | `/counters/{counter_id}` | owner renames a counter, turns it off or on |
 | POST | `/queues/{queue_id}/join` | client joins, gets a position |
 | POST | `/queues/{queue_id}/call-next` | staff calls next person to a counter |
 | POST | `/entries/{entry_id}/done` | staff marks the person served |

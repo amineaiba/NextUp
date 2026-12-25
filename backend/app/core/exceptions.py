@@ -58,3 +58,8 @@ class OwnerOnly(AppError):
 class BadCredentials(AppError):
     status_code = 401
     detail = "Wrong email or password"
+
+
+class ServiceNotFound(AppError):
+    status_code = 404
+    detail = "Service not found"
