@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { openAsOwner } from '../../test/owner'
@@ -126,4 +126,59 @@ test('a counter somebody works at asks first', async () => {
   expect(await question.findByRole('alert')).toHaveTextContent(/No connection/)
   await userEvent.click(question.getByRole('button', { name: 'Keep it on' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+const pollNow = () => act(async () => document.dispatchEvent(new Event('visibilitychange')))
+
+function later() {
+  let answer = (_: { body: unknown }) => {}
+  const promise = new Promise<{ body: unknown }>((resolve) => {
+    answer = resolve
+  })
+  return { promise, answer: (body: unknown) => act(async () => answer({ body })) }
+}
+
+const lab = { ...counter, id: 'c2', label: 'Laboratory' }
+
+async function sendLaboratory(server: ReturnType<typeof fakeServer>) {
+  const save = later()
+  server.answers[ADD_COUNTER] = save.promise
+  await screen.findByRole('heading', { name: 'Counter 1' })
+  await press('Add a counter to Consultation')
+  await userEvent.type(field('Name of the new counter'), 'Laboratory{Enter}')
+  return save
+}
+
+test.each([
+  ['without the new counter', [counter]],
+  ['with the new counter', [counter, lab]],
+])('a poll that answers during a save, %s: it shows once', async (_case, polled) => {
+  const server = fakeServer({ ...ready })
+  openAsOwner(SetupScreen)
+  const save = await sendLaboratory(server)
+  server.answers[COUNTERS] = { body: polled }
+  await pollNow()
+  expect(server.count(COUNTERS)).toBe(2)
+
+  // The next answer never helps: only the saved change can show it.
+  server.answers[SERVICES] = 'offline'
+  await save.answer(lab)
+  expect(screen.getAllByRole('heading', { name: 'Laboratory' })).toHaveLength(1)
+  expect(screen.queryByLabelText('Name of the new counter')).not.toBeInTheDocument()
+})
+
+test('a poll from before a save that answers after it does not hide the change', async () => {
+  const server = fakeServer({ ...ready })
+  openAsOwner(SetupScreen)
+  const save = await sendLaboratory(server)
+  const poll = later()
+  server.answers[COUNTERS] = poll.promise
+  await pollNow()
+  await save.answer(lab)
+  expect(screen.getByRole('heading', { name: 'Laboratory' })).toBeVisible()
+
+  server.answers[SERVICES] = 'offline'
+  await poll.answer([counter])
+  expect(await screen.findByText(/Not updated since/)).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Laboratory' })).toBeVisible()
 })

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Account } from '../../api/auth'
 import { useAccount } from '../../api/session'
 import { listStaff } from '../../api/staff'
-import { useEditablePolling } from '../../api/useEditablePolling'
+import { usePolling } from '../../api/usePolling'
 import { LoadState } from '../../ui/LoadState'
 import { StaleNotice } from '../../ui/Notice'
 import { InviteSection } from './InviteSection'
@@ -12,7 +12,7 @@ export function StaffScreen() {
   const owner = useAccount()
   const heading = useRef<HTMLHeadingElement>(null)
   const [removed, setRemoved] = useState<Account | null>(null)
-  const { data: staff, error, updatedAt, refresh, edit } = useEditablePolling('staff', listStaff)
+  const { data: staff, error, updatedAt, refresh, edit } = usePolling('staff', listStaff)
 
   function onRemoved(person: Account) {
     edit((people) => people.filter(({ id }) => id !== person.id))
