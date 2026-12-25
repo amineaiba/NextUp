@@ -21,7 +21,9 @@ export function readSavedEntry(businessId: string): string | null {
   }
 }
 
-export function forgetEntry(businessId: string): void {
+export function forgetEntry(businessId: string, entryId: string): void {
+  // The client may have joined another line since: that newer entry stays.
+  if (readSavedEntry(businessId) !== entryId) return
   try {
     localStorage.removeItem(keyOf(businessId))
   } catch {

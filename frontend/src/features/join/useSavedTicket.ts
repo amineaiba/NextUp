@@ -14,8 +14,8 @@ export function useSavedTicket(businessId: string) {
 
   const isOver = data ? !isActive(data) : isUnknown(error)
   useEffect(() => {
-    if (isOver) forgetEntry(businessId)
-  }, [isOver, businessId])
+    if (isOver && entryId) forgetEntry(businessId, entryId)
+  }, [isOver, businessId, entryId])
 
   return {
     checking: entryId !== null && data === null && error === null,
