@@ -53,6 +53,7 @@ The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=fals
 | PATCH | `/counters/{counter_id}` | owner renames a counter, turns it off (which frees it) or on |
 | POST | `/counters/{counter_id}/hold` | hold a counter and free your old one, `take_over` takes it from a colleague |
 | POST | `/counters/{counter_id}/leave` | free the counter you hold |
+| GET | `/counters/{counter_id}/current` | the client now at the counter you hold, or null, also after their queue ended |
 | POST | `/counters/{counter_id}/next` | finish the client at your counter (`finishes`: their entry id, or null) and call the next one |
 | POST | `/counters/{counter_id}/call` | call a chosen client (`entry_id`), waiting or taken out for no-shows, and finish yours (`finishes`) |
 | POST | `/counters/{counter_id}/no-show` | your client (`entry_id`) did not come: last place the first time, out the second time |

@@ -6,10 +6,20 @@ from sqlalchemy import ColumnElement, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import AlreadyHasNewPlace, CannotCall, NoLiveQueue
+from app.core.exceptions import (
+    AlreadyHasNewPlace,
+    CannotCall,
+    CounterNotHeld,
+    NoLiveQueue,
+)
 from app.models import Account, QueueEntry
 from app.models.enums import EntryStatus, QueueEventType
-from app.services import counter_service, event_service, queue_session_service
+from app.services import (
+    business_rows,
+    counter_service,
+    event_service,
+    queue_session_service,
+)
 
 
 async def call_next(
@@ -74,6 +84,15 @@ async def call_client(
         raise CannotCall
     await db.commit()
     return called
+
+
+async def get_current(
+    db: AsyncSession, account: Account, counter_id: uuid.UUID
+) -> QueueEntry | None:
+    counter = await business_rows.get_counter(db, account.business_id, counter_id)
+    if counter.held_by_id != account.id:
+        raise CounterNotHeld
+    return await find_current(db, counter_id)
 
 
 def _is_stale(finishes: uuid.UUID | None, current: QueueEntry | None) -> bool:
