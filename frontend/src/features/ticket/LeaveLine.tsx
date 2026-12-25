@@ -16,15 +16,22 @@ interface LeaveLineProps {
 export function LeaveLine({ entryId, during, onLeft, onAlreadyOver }: LeaveLineProps) {
   const [askedDuring, setAskedDuring] = useState<TicketState['kind'] | null>(null)
   const { busy, problem, leave, clearProblem } = useLeave(entryId, { onLeft, onAlreadyOver })
+  if (askedDuring !== null && askedDuring !== during) setAskedDuring(null)
+
+  function ask() {
+    // A request that outlived the last question may have failed since.
+    clearProblem()
+    setAskedDuring(during)
+  }
 
   function stay() {
-    setAskedDuring(null)
-    clearProblem()
+    // The client may be out already, so do not say they stay.
+    if (!busy) setAskedDuring(null)
   }
 
   return (
     <>
-      <Button look="secondary" onClick={() => setAskedDuring(during)}>
+      <Button look="secondary" onClick={ask}>
         Leave the line
       </Button>
       <Sheet open={askedDuring === during} onClose={stay} title="Leave the line?">
@@ -35,7 +42,9 @@ export function LeaveLine({ entryId, during, onLeft, onAlreadyOver }: LeaveLineP
             Leave the line
           </Button>
           {/* Last, so a double tap on the button of the page lands on the safe one. */}
-          <Button onClick={stay}>Stay in the line</Button>
+          <Button busy={busy} onClick={stay}>
+            Stay in the line
+          </Button>
         </div>
       </Sheet>
     </>
