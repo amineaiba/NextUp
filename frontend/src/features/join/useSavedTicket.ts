@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isUnknown } from '../../api/client'
-import { getPlace, isActive } from '../../api/entries'
+import { getPlace, isActive, isFinished } from '../../api/entries'
 import { forgetEntry, readSavedEntry } from '../../api/savedEntry'
 import { usePolling } from '../../api/usePolling'
 
@@ -12,7 +12,7 @@ export function useSavedTicket(businessId: string) {
     isFinal: (answer) => answer.data !== null || isUnknown(answer.error),
   })
 
-  const isOver = data ? !isActive(data) : isUnknown(error)
+  const isOver = data ? isFinished(data) : isUnknown(error)
   useEffect(() => {
     if (isOver && entryId) forgetEntry(businessId, entryId)
   }, [isOver, businessId, entryId])

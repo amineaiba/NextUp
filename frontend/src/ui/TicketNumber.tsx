@@ -7,7 +7,7 @@ export function TicketNumber({ value }: { value: number }) {
     <span className="@container block">
       <span
         style={{ '--digits': digits } as CSSProperties}
-        className="-ms-[0.04em] block text-[length:min(calc(100cqi/(var(--digits)*0.64)),72cqi)] leading-[0.8] font-strong tracking-[-0.03em]"
+        className="-ms-[0.015em] block text-[length:min(calc(100cqi/(var(--digits)*0.64)),72cqi)] leading-[0.8] font-strong tracking-[-0.03em]"
       >
         {value}
       </span>

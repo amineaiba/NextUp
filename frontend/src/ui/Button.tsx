@@ -7,6 +7,7 @@ const SHAPE =
 const LOOKS = {
   primary: 'bg-ink text-paper',
   secondary: 'bg-floor text-ink',
+  danger: 'bg-floor text-danger',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

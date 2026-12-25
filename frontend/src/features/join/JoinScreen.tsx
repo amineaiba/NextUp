@@ -24,9 +24,7 @@ function JoinFlow({ businessId }: { businessId: string }) {
   const saved = useSavedTicket(businessId)
   const [joinsAnother, setJoinsAnother] = useState(false)
   const chosen = useChosenService(data?.services)
-  // shortcut: names are not unique, so a second service with this name is hidden too.
-  // Compare IDs when the place answer has the service ID.
-  const isTicketLine = ({ name }: OpenService) => name === saved.ticket?.service_name
+  const isTicketLine = ({ id }: OpenService) => id === saved.ticket?.service_id
   const lines = data?.services.filter((line) => !isTicketLine(line)) ?? []
   const service = chosen.service && !isTicketLine(chosen.service) ? chosen.service : null
   // Kept here, so it is still there after a change of line.

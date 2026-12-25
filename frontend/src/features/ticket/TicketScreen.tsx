@@ -1,40 +1,63 @@
 import { useParams } from 'react-router'
-import { isUnknown } from '../../api/client'
-import { getPlace, isActive } from '../../api/entries'
-import { usePolling } from '../../api/usePolling'
 import { LoadingPage, LoadProblemPage, MessagePage } from '../../ui/MessagePage'
 import { StaleNotice } from '../../ui/Notice'
-import { Page } from '../../ui/Page'
-import { TicketNumber } from '../../ui/TicketNumber'
-import { describePlace } from './words'
+import { ActiveTicket } from './ActiveTicket'
+import { EndedTicket } from './EndedTicket'
+import { LeaveLine } from './LeaveLine'
+import { useTicket } from './useTicket'
+import { useTurnSignal } from './useTurnSignal'
+import { sayState, titleOf } from './words'
 
 export function TicketScreen() {
   const { entryId = '' } = useParams()
-  const { data, error, updatedAt, refresh } = usePolling(entryId, () => getPlace(entryId), {
-    isFinal: (answer) =>
-      isUnknown(answer.error) || (answer.data !== null && !isActive(answer.data)),
-  })
+  return <Ticket key={entryId} entryId={entryId} />
+}
 
-  if (isUnknown(error)) {
+function Ticket({ entryId }: { entryId: string }) {
+  const { ticket, isUnknown, sawTheCall, failed, updatedAt, refresh, markLeft } =
+    useTicket(entryId)
+  useTurnSignal(ticket && titleOf(ticket.state, ticket.place), ticket?.state.kind === 'called')
+
+  function renderScreen() {
+    if (isUnknown) {
+      return (
+        <MessagePage title="We cannot find this ticket">
+          <p>The address may be wrong. Scan the QR code of the business to join its line.</p>
+        </MessagePage>
+      )
+    }
+    if (!ticket) return failed ? <LoadProblemPage onRetry={refresh} /> : <LoadingPage />
+
+    const { place, state } = ticket
+    const notice = failed && <StaleNotice updatedAt={updatedAt} />
+    if (state.kind === 'over') {
+      return <EndedTicket place={place} reason={state.reason} notice={notice} />
+    }
     return (
-      <MessagePage title="We cannot find this ticket">
-        <p>The address may be wrong. Scan the QR code of the business to join its line.</p>
-      </MessagePage>
+      <ActiveTicket
+        place={place}
+        state={state}
+        sawTheCall={sawTheCall}
+        notice={notice}
+        action={
+          <LeaveLine
+            entryId={entryId}
+            during={state.kind}
+            onLeft={markLeft}
+            onAlreadyOver={refresh}
+          />
+        }
+      />
     )
   }
-  if (!data) return error ? <LoadProblemPage onRetry={refresh} /> : <LoadingPage />
 
   return (
-    <Page tone={isActive(data) && data.status === 'called' ? 'signal' : 'paper'}>
-      <h1>
-        <span className="sr-only">Your ticket number is</span>{' '}
-        <TicketNumber value={data.ticket_number} />
-      </h1>
-      <p role="status" className="mt-8 text-headline font-strong text-balance">
-        {describePlace(data)}
+    <>
+      {/* Outside the screens: it must exist before its text changes, or nothing is read. */}
+      <p role="status" className="sr-only">
+        {ticket && sayState(ticket.state)}
       </p>
-      <p className="mt-4 text-lead">{data.service_name}</p>
-      <div className="mt-6">{error ? <StaleNotice updatedAt={updatedAt} /> : null}</div>
-    </Page>
+      {renderScreen()}
+    </>
   )
 }

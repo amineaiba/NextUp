@@ -19,6 +19,10 @@ const place = {
   status: 'waiting',
   queue_status: 'open',
   people_ahead: 4,
+  no_show_count: 0,
+  business_id: 'b1',
+  business_name: 'Clinic',
+  service_id: 's1',
   service_name: 'Checkup',
   counter_label: null,
 }
@@ -142,6 +146,17 @@ test('an active ticket is offered first, then only the other lines', async () =>
   expect(screen.queryByRole('link', { name: /Checkup/ })).not.toBeInTheDocument()
 })
 
+test('another line with the same name is still offered', async () => {
+  saveEntry('b1', 'e1')
+  fakeServer({
+    [PAGE]: business(checkup, { ...xray, name: 'Checkup' }),
+    [TICKET]: { body: place },
+  })
+  openPage()
+  await userEvent.click(await screen.findByRole('button', { name: 'Join another line' }))
+  expect(await screen.findByText('1 person is waiting at', { exact: false })).toBeVisible()
+})
+
 test('an active ticket offers another line only when one is open', async () => {
   saveEntry('b1', 'e1')
   let answerPage = (_: ReturnType<typeof business>) => {}
@@ -173,6 +188,15 @@ test.each([
   openPage()
   expect(await nameField()).toBeVisible()
   expect(readSavedEntry('b1')).toBeNull()
+})
+
+test('a no-show can join again, and the ticket is kept while staff can still call it', async () => {
+  saveEntry('b1', 'e1')
+  const out = { ...place, status: 'no_show' }
+  fakeServer({ [PAGE]: business(checkup), [TICKET]: { body: out } })
+  openPage()
+  expect(await nameField()).toBeVisible()
+  expect(readSavedEntry('b1')).toBe('e1')
 })
 
 test('no connection: the ticket is not forgotten, and the page can try again', async () => {
