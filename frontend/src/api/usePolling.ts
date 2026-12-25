@@ -9,6 +9,7 @@ interface Answer<T> {
 export interface Polling<T> extends Answer<T> {
   /** When `data` came in, in milliseconds. */
   updatedAt: number | null
+  /** Ask now. The answer of a request already running is dropped: it is older. */
   refresh: () => void
 }
 
@@ -56,11 +57,14 @@ export function usePolling<T>(
       )
       asking = false
       if (!mounted) return
+      if (askAgain) {
+        void ask()
+        return
+      }
 
       setState((last) => ({ ...(last.key === key ? last : { key, ...EMPTY }), ...answer }))
       finished = isLast({ data: null, ...answer })
-      if (askAgain) void ask()
-      else if (!finished && !document.hidden) timer = setTimeout(ask, intervalMs)
+      if (!finished && !document.hidden) timer = setTimeout(ask, intervalMs)
     }
 
     function onVisibilityChange() {

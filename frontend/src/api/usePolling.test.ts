@@ -41,7 +41,7 @@ test('stops while the tab is hidden and asks at once when it is back', async () 
   expect(load).toHaveBeenCalledTimes(2)
 })
 
-test('never has two requests at once: a refresh waits for the running one', async () => {
+test('a refresh waits for the running request and drops its older answer', async () => {
   const answers: ((value: string) => void)[] = []
   const load = vi.fn(() => new Promise<string>((resolve) => answers.push(resolve)))
   const { result } = renderHook(() => usePolling('a', load))
@@ -53,6 +53,11 @@ test('never has two requests at once: a refresh waits for the running one', asyn
   answers[0]?.('old')
   await pass(0)
   expect(load).toHaveBeenCalledTimes(2)
+  expect(result.current.data).toBeNull()
+
+  answers[1]?.('new')
+  await pass(0)
+  expect(result.current.data).toBe('new')
 })
 
 test('stops after a final answer', async () => {
