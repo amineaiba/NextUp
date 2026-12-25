@@ -26,23 +26,23 @@ app/core/     config.py db.py exceptions.py logging.py
 app/models/   SQLAlchemy tables
 app/schemas/  Pydantic request/response
 app/routers/  thin routes — call services, return schemas
-app/services/ real logic (queue_service so far)
+app/services/ real logic, one module per concern
 app/workers/  Celery tasks (not built yet — folder exists, empty)
 tests/
 ```
 
-**Hard rule:** routers never touch the DB directly. Router → service function → models → plain data → router wraps in schema. The atomic-position logic lives in exactly one place (`queue_service.py`), callable from a route today and a retry job later.
+**Hard rule:** routers never touch the DB directly. Router → service function → models → plain data → router wraps in schema. The atomic join logic lives in exactly one place (`entry_service.py`), callable from a route today and a retry job later.
 
 ## Critical correctness point (the L8 lesson — do not get wrong)
 
-Position assignment on join **must be atomic**. Two clients joining the same second must never get the same position. Use a single-statement update, no read-then-write:
+Giving a ticket number and a place on join **must be atomic**. Two clients joining the same second must never get the same ones. Use a single-statement update, no read-then-write:
 
 ```sql
-UPDATE queues SET next_position = next_position + 1
-WHERE id = :queue_id RETURNING next_position;
+UPDATE queues SET last_ticket = last_ticket + 1, last_place = last_place + 1
+WHERE id = :queue_id RETURNING last_ticket, last_place;
 ```
 
-Position *assignment* = strongly consistent. Position *display* while polling = eventual consistency is fine (few seconds lag harmless).
+*Giving* a number and place = strongly consistent. *Showing* the place while polling = eventual consistency is fine (few seconds lag harmless).
 
 ## Data model (full detail in `docs/architecture.md` §2)
 
@@ -56,7 +56,7 @@ v1 excludes: appointments, client accounts/history, SMS, waiting time estimate, 
 
 See `docs/roadmap.md` for the 8 steps with their real status — update it there, not here, so it doesn't go stale twice.
 
-The atomic-position test in `tests/test_queue_service.py` comes first among tests.
+The atomic join test in `tests/test_entry_service.py` comes first among tests.
 
 ## Stack notes
 

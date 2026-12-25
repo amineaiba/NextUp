@@ -6,7 +6,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import (
     QueueAlreadyLive,
-    QueueEnded,
     QueueNotFound,
     WrongQueueState,
 )
@@ -25,10 +24,10 @@ async def find_live_queue(db: AsyncSession, service_id: uuid.UUID) -> Queue | No
     return await db.scalar(select(Queue).where(Queue.service_id == service_id, IS_LIVE))
 
 
-async def require_live(db: AsyncSession, queue_id: uuid.UUID) -> None:
-    live = select(Queue.id).where(Queue.id == queue_id, IS_LIVE)
-    if await db.scalar(live) is None:
-        raise QueueEnded
+async def lock_live_queue(db: AsyncSession, service_id: uuid.UUID) -> uuid.UUID | None:
+    """Nobody can end the queue before the commit."""
+    live = select(Queue.id).where(Queue.service_id == service_id, IS_LIVE)
+    return await db.scalar(live.with_for_update(read=True))
 
 
 async def read_status(db: AsyncSession, queue_id: uuid.UUID) -> QueueStatus:

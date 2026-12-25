@@ -39,6 +39,7 @@ The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=fals
 | PATCH | `/counters/{counter_id}` | owner renames a counter, turns it off (which frees it) or on |
 | POST | `/counters/{counter_id}/hold` | hold a counter and free your old one, `take_over` takes it from a colleague |
 | POST | `/counters/{counter_id}/leave` | free the counter you hold |
+| POST | `/counters/{counter_id}/next` | finish the client at your counter (`finishes`: their entry id, or null) and call the next one |
 | POST | `/staff/invites` | owner gets a one-time invite token, valid 7 days |
 | POST | `/staff/invites/accept` | new staff creates an account with the token and is logged in |
 | GET | `/staff` | owner lists staff |
@@ -48,8 +49,6 @@ The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=fals
 | POST | `/queues/{queue_id}/stop` | no new clients, staff still call those waiting |
 | POST | `/queues/{queue_id}/reopen` | a stopped queue takes clients again |
 | POST | `/queues/{queue_id}/end` | the queue is over for good |
-| POST | `/queues/{queue_id}/join` | client joins, gets a position |
-| POST | `/queues/{queue_id}/call-next` | staff calls next person to a counter |
-| POST | `/entries/{entry_id}/done` | staff marks the person served |
-| GET | `/entries/{entry_id}/position` | client polls their status, the queue state and how many people are ahead |
+| POST | `/queues/{queue_id}/join` | client joins, gets a ticket number |
+| GET | `/entries/{entry_id}/position` | client polls their ticket number, status, the queue state and how many people are ahead |
 | GET | `/health` | liveness check |

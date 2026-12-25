@@ -110,7 +110,7 @@ async def open_queue(session: AsyncSession) -> AsyncGenerator[Queue, None]:
     """A business -> service -> open queue, torn down after the test.
 
     Own UUIDs, not the dev_seed.sql ones: tests never touch seed data. No
-    relationship() on the models (deliberate, see queue_service.py), so the
+    relationship() on the models (deliberate), so the
     foreign keys are set by hand instead of by assigning related objects.
     """
     business_id = uuid.uuid4()
@@ -146,7 +146,7 @@ async def open_queue(session: AsyncSession) -> AsyncGenerator[Queue, None]:
 
 @pytest_asyncio.fixture
 async def counter_id(session: AsyncSession, open_queue: Queue) -> uuid.UUID:
-    """The one counter open_queue created, for tests that need to call_next."""
+    """The one counter open_queue created, for tests that call clients."""
     return (
         await session.execute(
             select(Counter.id).where(Counter.service_id == open_queue.service_id)

@@ -1,7 +1,6 @@
 """Ten people press the same button at once: exactly one wins."""
 
 import asyncio
-import uuid
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
 
@@ -11,25 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import async_session
 from app.core.exceptions import AppError, QueueAlreadyLive, WrongQueueState
-from app.models import Account, Queue, QueueEvent, Service
-from app.models.enums import AccountRole, QueueEventType, QueueStatus
+from app.models import Queue, QueueEvent
+from app.models.enums import QueueEventType, QueueStatus
 from app.services import queue_session_service
+from tests.room import add_staff
 
 PEOPLE = 10
-
-
-async def _staff(session: AsyncSession, queue: Queue) -> Account:
-    service = await session.get(Service, queue.service_id)
-    account = Account(
-        business_id=service.business_id,
-        name="Sam",
-        email=f"{uuid.uuid4()}@test.dev",
-        password_hash="unused",
-        role=AccountRole.STAFF,
-    )
-    session.add(account)
-    await session.commit()
-    return account
 
 
 async def _all_at_once(
@@ -63,7 +49,7 @@ async def _count(
 async def test_ten_people_opening_at_once_make_one_queue(
     session: AsyncSession, open_queue: Queue, old: str
 ):
-    account = await _staff(session, open_queue)
+    (account,) = await add_staff(session, open_queue, 1)
     changes = (
         {"status": QueueStatus.ENDED}
         if old == "ended"
@@ -90,7 +76,7 @@ async def test_ten_people_opening_at_once_make_one_queue(
 async def test_ten_people_ending_at_once_end_it_once(
     session: AsyncSession, open_queue: Queue
 ):
-    account = await _staff(session, open_queue)
+    (account,) = await add_staff(session, open_queue, 1)
 
     results = await _all_at_once(
         lambda db: queue_session_service.end_queue(

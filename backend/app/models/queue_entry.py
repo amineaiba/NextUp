@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, UniqueConstraint, func
+from sqlalchemy import DateTime, ForeignKey, Index, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -12,14 +12,18 @@ from app.models.enums import EntryStatus, db_enum
 class QueueEntry(Base):
     __tablename__ = "queue_entries"
     __table_args__ = (
-        # call_next filters on queue_id + status and sorts by position.
-        # Without this index that lookup scans the whole table.
+        # Picking the next client filters on queue_id + status, sorts by place.
+        Index("ix_queue_entries_queue_status_place", "queue_id", "status", "place"),
         Index(
-            "ix_queue_entries_queue_status_position",
-            "queue_id",
-            "status",
-            "position",
+            "uq_queue_entries_called_counter",
+            "counter_id",
+            unique=True,
+            postgresql_where=text("status = 'called'"),
         ),
+        UniqueConstraint(
+            "queue_id", "ticket_number", name="uq_queue_entries_queue_ticket"
+        ),
+        UniqueConstraint("queue_id", "place", name="uq_queue_entries_queue_place"),
         UniqueConstraint("queue_id", "email", name="uq_queue_entries_queue_email"),
     )
 
@@ -27,7 +31,8 @@ class QueueEntry(Base):
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
     email: Mapped[str]
-    position: Mapped[int]
+    ticket_number: Mapped[int]
+    place: Mapped[int]
     status: Mapped[EntryStatus] = mapped_column(db_enum(EntryStatus, "entry_status"))
     push_subscription: Mapped[str | None]
     joined_at: Mapped[datetime] = mapped_column(
