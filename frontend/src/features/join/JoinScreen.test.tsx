@@ -19,6 +19,10 @@ const place = {
   status: 'waiting',
   queue_status: 'open',
   people_ahead: 4,
+  no_show_count: 0,
+  business_id: 'b1',
+  business_name: 'Clinic',
+  service_id: 's1',
   service_name: 'Checkup',
   counter_label: null,
 }
@@ -140,6 +144,17 @@ test('an active ticket is offered first, then only the other lines', async () =>
   expect(await heading('Clinic')).toBeVisible()
   expect(screen.getByRole('link', { name: 'X-ray 1 waiting' })).toBeVisible()
   expect(screen.queryByRole('link', { name: /Checkup/ })).not.toBeInTheDocument()
+})
+
+test('another line with the same name is still offered', async () => {
+  saveEntry('b1', 'e1')
+  fakeServer({
+    [PAGE]: business(checkup, { ...xray, name: 'Checkup' }),
+    [TICKET]: { body: place },
+  })
+  openPage()
+  await userEvent.click(await screen.findByRole('button', { name: 'Join another line' }))
+  expect(await screen.findByText('1 person is waiting at', { exact: false })).toBeVisible()
 })
 
 test('an active ticket offers another line only when one is open', async () => {
