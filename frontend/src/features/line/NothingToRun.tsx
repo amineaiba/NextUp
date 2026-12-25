@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAccount } from '../../api/session'
-import type { Service } from '../../api/services'
+import type { Service } from '../../api/setup'
 import { ButtonLink } from '../../ui/Button'
 
 interface NothingToRunProps {

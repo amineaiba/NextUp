@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { getCurrent, isNotHeld } from '../../api/counters'
 import { getBoard, getLiveQueue } from '../../api/queues'
 import { usePolling } from '../../api/usePolling'
@@ -12,18 +12,11 @@ async function loadLine({ service, counter }: Workplace): Promise<LineData> {
 
 /** The line as the server knows it, or as an own action just changed it. */
 export function useLineData(workplace: Workplace, onLost: () => void) {
-  const { data, error, updatedAt, refresh } = usePolling(
+  const { data, error, updatedAt, refresh, edit } = usePolling(
     workplace.counter.id,
     () => loadLine(workplace),
     { isFinal: (answer) => isNotHeld(answer.error) },
   )
-  const [changed, setChanged] = useState<LineData | null>(null)
-  const [seen, setSeen] = useState(data)
-  if (seen !== data) {
-    setSeen(data)
-    setChanged(null)
-  }
-
   const isLost = isNotHeld(error)
   const lose = useEffectEvent(onLost)
   useEffect(() => {
@@ -31,14 +24,11 @@ export function useLineData(workplace: Workplace, onLost: () => void) {
   }, [isLost])
 
   return {
-    data: changed ?? data,
-    failed: Boolean(error),
+    data,
+    error,
     updatedAt,
     refresh,
     /** Show this now, and ask the server for the rest. */
-    change: (line: LineData) => {
-      setChanged(line)
-      refresh()
-    },
+    change: (line: LineData) => edit(() => line),
   }
 }

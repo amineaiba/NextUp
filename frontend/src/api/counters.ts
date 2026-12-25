@@ -1,6 +1,6 @@
 import { ApiError, request } from './client'
 import type { Entry } from './entries'
-import type { Counter } from './services'
+import type { Counter } from './setup'
 
 /** An entry as staff see it: with the name to call out loud. */
 export interface NamedEntry extends Entry {

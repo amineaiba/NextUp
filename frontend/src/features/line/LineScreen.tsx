@@ -1,8 +1,8 @@
 import { useNavigate, useSearchParams } from 'react-router'
 import { useAccount } from '../../api/session'
+import { LoadState } from '../../ui/LoadState'
 import { Notice, StaleNotice } from '../../ui/Notice'
 import { CounterChoice } from './CounterChoice'
-import { Loading, LoadProblem } from './LoadState'
 import { NothingToRun } from './NothingToRun'
 import { ServiceChoice } from './ServiceChoice'
 import { usePlaces } from './usePlaces'
@@ -14,7 +14,7 @@ export function LineScreen() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const isChanging = params.has('service')
-  const { places, workplace, lostReason, failed, updatedAt, refresh, workAt, loseCounter } =
+  const { places, workplace, lostReason, error, updatedAt, refresh, workAt, loseCounter } =
     usePlaces(account.id, isChanging)
 
   if (workplace && !isChanging) {
@@ -31,7 +31,7 @@ export function LineScreen() {
       />
     )
   }
-  if (!places) return failed ? <LoadProblem onRetry={refresh} /> : <Loading />
+  if (!places) return <LoadState error={error} onRetry={refresh} />
 
   const usable = places.map((place) => ({
     ...place,
@@ -42,7 +42,7 @@ export function LineScreen() {
   const notices = (
     <>
       {lostReason && <Notice>{lostReason}</Notice>}
-      {failed && <StaleNotice updatedAt={updatedAt} />}
+      {Boolean(error) && <StaleNotice updatedAt={updatedAt} />}
     </>
   )
   if (usable.length === 0 || service?.counters.length === 0) {

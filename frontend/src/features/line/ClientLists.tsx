@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { BoardEntry } from '../../api/queues'
+import { TextButton } from '../../ui/TextButton'
 import type { Line } from './lineState'
-import { TextButton } from './TextButton'
 import { describeEmpty, describeMissed, describeWaiting } from './words'
 
 interface ClientListsProps {
@@ -32,7 +32,11 @@ export function ClientLists({ line, onChoose, onAdd }: ClientListsProps) {
       <section>
         <div className="flex flex-wrap items-center gap-x-4">
           <h2 className="grow basis-40 text-title font-strong">{describeWaiting(waiting.length)}</h2>
-          {queue.status === 'open' && <TextButton onClick={onAdd}>Add a client</TextButton>}
+          {queue.status === 'open' && (
+            <div className="-mx-2 shrink-0">
+              <TextButton onClick={onAdd}>Add a client</TextButton>
+            </div>
+          )}
         </div>
         {waiting.length === 0 && <p className="mt-1">{describeEmpty(queue)}</p>}
         <Rows>{choices(waiting)}</Rows>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ApiError } from '../../api/client'
 import { holdCounter } from '../../api/counters'
-import type { Counter } from '../../api/services'
+import type { Counter } from '../../api/setup'
 import { describeProblem } from './words'
 
 interface HoldOutcome {

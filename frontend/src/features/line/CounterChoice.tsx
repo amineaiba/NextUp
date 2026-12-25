@@ -1,16 +1,15 @@
 import { type ReactNode, useState } from 'react'
 import { useNavigate } from 'react-router'
-import type { Counter } from '../../api/services'
+import type { Counter, ServiceSetup } from '../../api/setup'
 import { Button } from '../../ui/Button'
 import { Notice } from '../../ui/Notice'
 import { Sheet } from '../../ui/Sheet'
 import { OtherService } from './NothingToRun'
 import { useHold } from './useHold'
-import type { ServicePlaces } from './usePlaces'
 import { useTapGuard } from './useTapGuard'
 
 interface CounterChoiceProps {
-  service: ServicePlaces
+  service: ServiceSetup
   accountId: string
   hasOthers: boolean
   /** Where this person works until they choose another one. */

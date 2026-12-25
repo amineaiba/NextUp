@@ -2,15 +2,15 @@ import { useState } from 'react'
 import type { NamedEntry } from '../../api/counters'
 import type { BoardEntry } from '../../api/queues'
 import { Button } from '../../ui/Button'
+import { LoadState } from '../../ui/LoadState'
 import { Notice, StaleNotice } from '../../ui/Notice'
+import { TextButton } from '../../ui/TextButton'
 import { AddClientSheet } from './AddClientSheet'
 import { ClientLists } from './ClientLists'
 import { ClientSheet } from './ClientSheet'
 import { CurrentClient } from './CurrentClient'
-import { Loading, LoadProblem } from './LoadState'
 import { mainAction, readLine } from './lineState'
 import { OptionsSheets } from './OptionsSheets'
-import { TextButton } from './TextButton'
 import { useLineActions } from './useLineActions'
 import { useLineData } from './useLineData'
 import type { Workplace } from './usePlaces'
@@ -31,7 +31,7 @@ interface WorkScreenProps {
 }
 
 export function WorkScreen({ workplace, onLost, onChangeCounter }: WorkScreenProps) {
-  const { data, failed, updatedAt, refresh, change } = useLineData(workplace, onLost)
+  const { data, error, updatedAt, refresh, change } = useLineData(workplace, onLost)
   const actions = useLineActions(workplace, data, {
     onChange: change,
     onUnsure: refresh,
@@ -47,7 +47,7 @@ export function WorkScreen({ workplace, onLost, onChangeCounter }: WorkScreenPro
     [line?.current?.id, main?.label, line?.queue?.id, line?.queue?.status, shownSheet].join(' '),
   )
 
-  if (!line || !main) return failed ? <LoadProblem onRetry={refresh} /> : <Loading />
+  if (!line || !main) return <LoadState error={error} onRetry={refresh} />
 
   const { queue, current } = line
   const queueId = queue?.id ?? null
@@ -86,9 +86,11 @@ export function WorkScreen({ workplace, onLost, onChangeCounter }: WorkScreenPro
               <bdi>{workplace.counter.label}</bdi>. {describeQueue(queue)}
             </p>
           </div>
-          <TextButton onClick={() => setSheet({ kind: 'options', queueId })}>Options</TextButton>
+          <div className="-mx-2 shrink-0">
+            <TextButton onClick={() => setSheet({ kind: 'options', queueId })}>Options</TextButton>
+          </div>
         </div>
-        {failed && (
+        {Boolean(error) && (
           <div className="mt-4">
             <StaleNotice updatedAt={updatedAt} />
           </div>

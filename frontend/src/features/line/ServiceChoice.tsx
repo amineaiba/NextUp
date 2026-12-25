@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { Service } from '../../api/services'
+import type { Service } from '../../api/setup'
 
 interface ServiceChoiceProps {
   services: Service[]

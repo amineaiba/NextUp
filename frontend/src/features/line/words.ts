@@ -1,7 +1,7 @@
 import { ConnectionError } from '../../api/client'
 import type { NamedEntry } from '../../api/counters'
 import type { Queue } from '../../api/queues'
-import type { Counter } from '../../api/services'
+import type { Counter } from '../../api/setup'
 
 export const NOT_HELD = 'You are not at this counter any more.'
 
