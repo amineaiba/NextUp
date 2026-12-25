@@ -4,13 +4,17 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project state
 
-Past the skeleton stage — see `docs/roadmap.md` for exactly what's built vs. not. Working docs live in `docs/` (gitignored, local only): `docs/DESIGN.md` is the frozen pre-code design from the original "grilling" session, `docs/architecture.md` is the as-built reference (kept current as the code changes), `docs/architecture-essentials.md` is a short version of that for fast orientation, `docs/roadmap.md` tracks build-order status. Read `architecture-essentials.md` first in a new session. If a change contradicts `docs/DESIGN.md`, raise it rather than silently diverging.
+The backend core works. There is no login and no UI yet. `docs/roadmap.md` has the steps and their status.
+
+Read `docs/architecture-essentials.md` first in a new session. `docs/architecture.md` is the full reference: the code as it is today, plus the rules we decided but did not build yet (section 6). These three files are gitignored (local only). In a git worktree, read them from the main checkout. `GLOSSARY.md` and `docs/adr/` are in git.
+
+If a change goes against an ADR or section 6, raise it rather than silently diverging.
 
 This is a **portfolio project** (final project for a scaling course, L1–L8). The value is not just working code — it's the growth story mapping each design decision to a scaling lesson (`docs/architecture.md` §7). Preserve that mapping.
 
 ## What it is
 
-Multi-tenant virtual queue mini-SaaS. Businesses open virtual lines; clients join by email + OTP (no password, no saved accounts), see their position via polling, get one web-push alert when their turn is near. Staff call next person, mark done/no-show.
+Multi-tenant virtual queue mini-SaaS. Businesses open virtual lines; clients scan a QR code and join by name (no code, no account), and see their place via polling. Staff call next, call someone out of order, mark no-show. The current code still joins by email: step 5 of the roadmap changes it.
 
 ## Architecture (as built — full detail in `docs/architecture.md`)
 
@@ -22,7 +26,7 @@ app/core/     config.py db.py exceptions.py logging.py
 app/models/   SQLAlchemy tables
 app/schemas/  Pydantic request/response
 app/routers/  thin routes — call services, return schemas
-app/services/ real logic (queue_service so far; otp_service, notify_service, business_service not built yet)
+app/services/ real logic (queue_service so far)
 app/workers/  Celery tasks (not built yet — folder exists, empty)
 tests/
 ```
@@ -42,15 +46,15 @@ Position *assignment* = strongly consistent. Position *display* while polling = 
 
 ## Data model (full detail in `docs/architecture.md` §2)
 
-`businesses → services → counters` and `services → queues (one per day) → queue_entries`. `queue_entries.counter_id` set only once called. `queue_events` = append-only audit log, one row per state change — table is migrated but nothing writes to it yet (see `docs/roadmap.md` step 4). One model class per box in the class diagram. All primary keys are UUID.
+`businesses → services → counters` and `services → queues → queue_entries`. `queue_entries.counter_id` set only once called. `queue_events` = append-only audit log, one row per state change — table is migrated but nothing writes to it yet (roadmap step 2). The code still has one queue per day. Step 3 changes that (`docs/adr/0002`). All primary keys are UUID.
 
 ## Scope discipline (decided, not forgotten)
 
-v1 excludes: client accounts/history, SMS, reports/dashboards on the log, payments, WebSockets (polling every 10–15s instead), caching, read replicas, load balancer. These are the documented growth path — add only when real load asks. Don't build them in early.
+v1 excludes: appointments, client accounts/history, SMS, waiting time estimate, reports/dashboards on the log, payments, WebSockets (polling every 10–15s instead), caching, read replicas, load balancer. These are the documented growth path — add only when real load asks. Don't build them in early.
 
 ## Build order and status
 
-See `docs/roadmap.md` for the 8-step build order with real status per step (checked against the code, not assumed) — update it there, not here, so it doesn't go stale twice.
+See `docs/roadmap.md` for the 8 steps with their real status — update it there, not here, so it doesn't go stale twice.
 
 The atomic-position test in `tests/test_queue_service.py` comes first among tests.
 
