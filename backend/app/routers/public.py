@@ -7,9 +7,11 @@ from app.core import security
 from app.core.db import get_db
 from app.routers.deps import PHONE_COOKIE, client_address, set_phone_cookie
 from app.schemas.business_page import BusinessPage
+from app.schemas.display import Display
 from app.schemas.entry import EntryResponse, JoinRequest, PlaceResponse
 from app.services import (
     business_page_service,
+    display_service,
     joining_service,
     leaving_service,
     place_service,
@@ -31,6 +33,11 @@ async def get_business_page(
     if not phone:
         set_phone_cookie(response, security.create_token())
     return page
+
+
+@router.get("/businesses/{business_id}/display", response_model=Display)
+async def get_display(business_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    return await display_service.get_display(db, business_id)
 
 
 @router.post("/queues/{queue_id}/join", response_model=EntryResponse, status_code=201)
