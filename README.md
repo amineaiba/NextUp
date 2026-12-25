@@ -71,6 +71,6 @@ The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=fals
 | POST | `/entries/{entry_id}/remove` | staff remove a waiting, called or out client |
 | GET | `/public/businesses/{business_id}` | no login: business name and its services with an open queue |
 | POST | `/public/queues/{queue_id}/join` | client joins with a `name`, gets a ticket number, the same phone gets its entry back |
-| GET | `/public/entries/{entry_id}` | client polls their ticket number, state, people ahead, queue state, service and counter |
+| GET | `/public/entries/{entry_id}` | client polls their ticket number, state, people ahead, no-shows, queue state, business, service and counter |
 | POST | `/public/entries/{entry_id}/leave` | client leaves the queue |
 | GET | `/health` | liveness check |

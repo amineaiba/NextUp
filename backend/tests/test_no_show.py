@@ -24,6 +24,8 @@ async def test_the_first_no_show_goes_last_and_the_second_goes_out(
 
     assert await _no_show(client, ids["counter"], late) == (200, "waiting")
     assert await place(client, late) == (1, "waiting", 1)
+    seen = (await client.get(f"/public/entries/{late}")).json()
+    assert seen["no_show_count"] == 1
     assert await press_next(client, ids["counter"], None) == (200, other)
     assert await press_next(client, ids["counter"], other) == (200, late)
 

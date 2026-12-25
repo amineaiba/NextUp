@@ -22,6 +22,10 @@ class EntryResponse(BaseModel):
 class PlaceResponse(EntryResponse):
     queue_status: QueueStatus
     people_ahead: int
+    no_show_count: int
+    business_id: uuid.UUID
+    business_name: str
+    service_id: uuid.UUID
     service_name: str
     counter_label: str | None
 

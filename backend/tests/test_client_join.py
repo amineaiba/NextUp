@@ -12,7 +12,7 @@ from tests.room import join, press_next, set_up_room
 async def test_a_client_joins_with_a_name_and_follows_their_place(
     client: AsyncClient, sign_up_owner: SignUpOwner
 ):
-    await sign_up_owner()
+    owner = await sign_up_owner()
     ids = await set_up_room(client)
     await join(client, ids["queue"], "Amel")
     client.cookies.clear()
@@ -30,7 +30,11 @@ async def test_a_client_joins_with_a_name_and_follows_their_place(
         "ticket_number": 2,
         "status": "waiting",
         "people_ahead": 1,
+        "no_show_count": 0,
         "queue_status": "open",
+        "business_id": owner["business_id"],
+        "business_name": "Test Clinic",
+        "service_id": ids["service"],
         "service_name": "Consultation",
         "counter_label": None,
     }

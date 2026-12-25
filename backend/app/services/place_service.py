@@ -7,7 +7,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import EntryNotFound
-from app.models import Counter, Queue, QueueEntry, Service
+from app.models import Business, Counter, Queue, QueueEntry, Service
 from app.models.enums import EntryStatus, QueueStatus
 from app.services import queue_session_service
 
@@ -19,15 +19,20 @@ class EntryPlace:
     status: EntryStatus
     queue_status: QueueStatus
     people_ahead: int
+    no_show_count: int
+    business_id: uuid.UUID
+    business_name: str
+    service_id: uuid.UUID
     service_name: str
     counter_label: str | None
 
 
 async def get_place(db: AsyncSession, entry_id: uuid.UUID) -> EntryPlace:
     stmt = (
-        select(QueueEntry, Service.name, Counter.label)
+        select(QueueEntry, Service, Business.name, Counter.label)
         .join(Queue, Queue.id == QueueEntry.queue_id)
         .join(Service, Service.id == Queue.service_id)
+        .join(Business, Business.id == Service.business_id)
         # The counter only matters while the client is called to it.
         .outerjoin(
             Counter,
@@ -43,7 +48,7 @@ async def get_place(db: AsyncSession, entry_id: uuid.UUID) -> EntryPlace:
     found = (await db.execute(stmt)).one_or_none()
     if found is None:
         raise EntryNotFound
-    entry, service_name, counter_label = found
+    entry, service, business_name, counter_label = found
 
     # Only someone still waiting has people ahead.
     people_ahead = 0
@@ -66,6 +71,10 @@ async def get_place(db: AsyncSession, entry_id: uuid.UUID) -> EntryPlace:
         status=entry.status,
         queue_status=await queue_session_service.read_status(db, entry.queue_id),
         people_ahead=people_ahead,
-        service_name=service_name,
+        no_show_count=entry.no_show_count,
+        business_id=service.business_id,
+        business_name=business_name,
+        service_id=service.id,
+        service_name=service.name,
         counter_label=counter_label,
     )
