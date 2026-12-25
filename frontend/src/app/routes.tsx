@@ -3,6 +3,7 @@ import { LoadingPage } from '../ui/MessagePage'
 import { AppError } from './AppError'
 import { NotFound } from './NotFound'
 import { Shell } from './Shell'
+import { staffRoutes } from './staffRoutes'
 
 // Every feature is lazy: a client's phone never downloads the staff screens.
 export const router = createBrowserRouter([
@@ -20,6 +21,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({
           Component: (await import('../features/ticket/TicketScreen')).TicketScreen,
         }),
+      },
+      {
+        lazy: async () => ({ Component: (await import('./SessionRoot')).SessionRoot }),
+        children: staffRoutes,
       },
       { path: '*', Component: NotFound },
     ],
