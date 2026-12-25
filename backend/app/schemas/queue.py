@@ -2,7 +2,7 @@ import uuid
 
 from pydantic import BaseModel, ConfigDict, EmailStr
 
-from app.models.enums import EntryStatus
+from app.models.enums import EntryStatus, QueueStatus
 
 
 class JoinRequest(BaseModel):
@@ -11,6 +11,14 @@ class JoinRequest(BaseModel):
 
 class CallRequest(BaseModel):
     counter_id: uuid.UUID
+
+
+class QueueResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    service_id: uuid.UUID
+    status: QueueStatus
 
 
 class EntryResponse(BaseModel):
@@ -29,4 +37,5 @@ class CalledEntryResponse(EntryResponse):
 
 class PositionResponse(EntryResponse):
     # Client-facing poll: the number that matters is how many are still ahead.
+    queue_status: QueueStatus
     people_ahead: int

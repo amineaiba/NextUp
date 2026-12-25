@@ -5,8 +5,8 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import CounterNotFound, ServiceNotFound
-from app.models import Counter, Service
+from app.core.exceptions import CounterNotFound, QueueNotFound, ServiceNotFound
+from app.models import Counter, Queue, Service
 
 
 async def get_service(
@@ -33,3 +33,17 @@ async def get_counter(
     if counter is None:
         raise CounterNotFound
     return counter
+
+
+async def get_queue(
+    db: AsyncSession, business_id: uuid.UUID, queue_id: uuid.UUID
+) -> Queue:
+    stmt = (
+        select(Queue)
+        .join(Service, Service.id == Queue.service_id)
+        .where(Queue.id == queue_id, Service.business_id == business_id)
+    )
+    queue = await db.scalar(stmt)
+    if queue is None:
+        raise QueueNotFound
+    return queue

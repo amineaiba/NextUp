@@ -15,6 +15,26 @@ class QueueNotOpen(AppError):
     detail = "Queue not found or not open"
 
 
+class QueueNotFound(AppError):
+    status_code = 404
+    detail = "Queue not found"
+
+
+class QueueAlreadyLive(AppError):
+    status_code = 409
+    detail = "This service already has a queue"
+
+
+class WrongQueueState(AppError):
+    status_code = 409
+    detail = "The queue is not in a state that allows this"
+
+
+class QueueEnded(AppError):
+    status_code = 409
+    detail = "The queue has ended"
+
+
 class CounterNotFound(AppError):
     status_code = 404
     detail = "Counter not found"
