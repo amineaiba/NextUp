@@ -17,10 +17,10 @@ class QueueStatus(StrEnum):
 class EntryStatus(StrEnum):
     WAITING = "waiting"
     CALLED = "called"
-    SERVING = "serving"
     DONE = "done"
     NO_SHOW = "no_show"
-    SKIPPED = "skipped"
+    LEFT = "left"
+    REMOVED = "removed"
 
 
 class QueueEventType(StrEnum):

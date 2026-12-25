@@ -27,7 +27,8 @@ class Queue(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     status: Mapped[QueueStatus] = mapped_column(db_enum(QueueStatus, "queue_status"))
-    next_position: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    last_ticket: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    last_place: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     service_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("services.id", ondelete="CASCADE")
     )

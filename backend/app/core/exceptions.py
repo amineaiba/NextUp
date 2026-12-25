@@ -30,9 +30,9 @@ class WrongQueueState(AppError):
     detail = "The queue is not in a state that allows this"
 
 
-class QueueEnded(AppError):
+class NoLiveQueue(AppError):
     status_code = 409
-    detail = "The queue has ended"
+    detail = "This service has no queue right now"
 
 
 class CounterNotFound(AppError):
@@ -58,16 +58,6 @@ class NothingToLeave(AppError):
 class CounterNotHeld(AppError):
     status_code = 403
     detail = "You do not hold this counter"
-
-
-class NoOneWaiting(AppError):
-    status_code = 404
-    detail = "No one waiting"
-
-
-class EntryNotCallable(AppError):
-    status_code = 409
-    detail = "Entry is not in a state that can be marked done"
 
 
 class AlreadyInQueue(AppError):

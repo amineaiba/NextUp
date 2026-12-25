@@ -54,13 +54,13 @@ async def test_a_stopped_queue_takes_no_joins_until_it_is_opened_again(
 ):
     await sign_up_owner()
     queue_id = await _open(client, await _service(client))
-    assert (await _join(client, queue_id)).json()["position"] == 1
+    assert (await _join(client, queue_id)).json()["ticket_number"] == 1
 
     assert await _change(client, queue_id, "stop") == (200, "stopped")
     assert (await _join(client, queue_id)).status_code == 404
 
     assert await _change(client, queue_id, "reopen") == (200, "open")
-    assert (await _join(client, queue_id)).json()["position"] == 2
+    assert (await _join(client, queue_id)).json()["ticket_number"] == 2
 
 
 async def test_an_ended_queue_stays_ended_and_the_next_one_starts_at_1(
@@ -79,7 +79,7 @@ async def test_an_ended_queue_stays_ended_and_the_next_one_starts_at_1(
     assert (await client.get(f"/services/{service_id}/queue")).status_code == 404
 
     second = await _open(client, service_id)
-    assert (await _join(client, second)).json()["position"] == 1
+    assert (await _join(client, second)).json()["ticket_number"] == 1
 
 
 @pytest.mark.parametrize("state", ["open", "stopped"])

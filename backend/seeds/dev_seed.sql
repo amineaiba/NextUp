@@ -1,5 +1,5 @@
 -- Dev seed: one business, one service, two counters, one open queue.
--- Two counters matter: they make the call-next race real to test against.
+-- Two counters matter: they make the race between two people pressing Next real to test.
 -- Fixed UUIDs so curl commands stay copy-paste stable across re-seeds.
 
 DELETE FROM queue_events;
@@ -20,5 +20,5 @@ INSERT INTO counters (id, label, is_active, service_id) VALUES
     ('44444444-4444-4444-4444-444444444444', 'Counter B', true, '22222222-2222-2222-2222-222222222222');
 
 -- The queue ends by itself 24 hours after seeding: run the seed again then.
-INSERT INTO queues (id, status, next_position, service_id) VALUES
-    ('55555555-5555-5555-5555-555555555555', 'open', 0, '22222222-2222-2222-2222-222222222222');
+INSERT INTO queues (id, status, service_id) VALUES
+    ('55555555-5555-5555-5555-555555555555', 'open', '22222222-2222-2222-2222-222222222222');

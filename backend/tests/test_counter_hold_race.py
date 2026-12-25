@@ -7,28 +7,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import async_session
 from app.core.exceptions import CounterHeld, CounterNotHeld, NotLoggedIn
-from app.models import Account, Counter, Queue, Service
-from app.models.enums import AccountRole
+from app.models import Account, Counter, Queue
 from app.services import counter_service, staff_service
+from tests.room import add_staff
 
 PEOPLE = 10
-
-
-async def _staff(session: AsyncSession, queue: Queue, count: int) -> list[Account]:
-    service = await session.get(Service, queue.service_id)
-    accounts = [
-        Account(
-            business_id=service.business_id,
-            name=f"Staff {number}",
-            email=f"{uuid.uuid4()}@test.dev",
-            password_hash="unused",
-            role=AccountRole.STAFF,
-        )
-        for number in range(count)
-    ]
-    session.add_all(accounts)
-    await session.commit()
-    return accounts
 
 
 async def _second_counter(session: AsyncSession, queue: Queue) -> uuid.UUID:
@@ -53,7 +36,7 @@ async def _holder_of(counter_id: uuid.UUID) -> uuid.UUID | None:
 async def test_ten_people_taking_a_free_counter_give_it_to_one(
     session: AsyncSession, open_queue: Queue, counter_id: uuid.UUID
 ):
-    accounts = await _staff(session, open_queue, PEOPLE)
+    accounts = await add_staff(session, open_queue, PEOPLE)
 
     # Without this, the first caller commits before the others have connected.
     connected = asyncio.Barrier(PEOPLE)
@@ -79,7 +62,7 @@ async def test_two_people_swapping_counters_do_not_deadlock(
     session: AsyncSession, open_queue: Queue, counter_id: uuid.UUID
 ):
     other_id = await _second_counter(session, open_queue)
-    first, second = await _staff(session, open_queue, 2)
+    first, second = await add_staff(session, open_queue, 2)
     await _hold(first, counter_id)
     await _hold(second, other_id)
 
@@ -98,7 +81,7 @@ async def test_a_removed_person_cannot_end_up_holding_a_counter(
     session: AsyncSession, open_queue: Queue, counter_id: uuid.UUID
 ):
     # The request logged in before the owner removed the person.
-    (account,) = await _staff(session, open_queue, 1)
+    (account,) = await add_staff(session, open_queue, 1)
     async with async_session() as db:
         await staff_service.remove_staff(db, account.business_id, account.id)
 
@@ -111,7 +94,7 @@ async def test_a_removed_person_cannot_end_up_holding_a_counter(
 async def test_only_the_holder_may_act_at_a_counter(
     session: AsyncSession, open_queue: Queue, counter_id: uuid.UUID
 ):
-    holder, colleague = await _staff(session, open_queue, 2)
+    holder, colleague = await add_staff(session, open_queue, 2)
     await _hold(holder, counter_id)
 
     async with async_session() as db:
