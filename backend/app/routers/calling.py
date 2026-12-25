@@ -6,8 +6,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_db
 from app.models import Account
 from app.routers.deps import current_account
-from app.schemas.calling import CalledEntryResponse, NextRequest
-from app.services import calling_service
+from app.schemas.calling import (
+    CalledEntryResponse,
+    CallRequest,
+    EntryRequest,
+    NextRequest,
+)
+from app.services import called_client_service, calling_service
 
 router = APIRouter(prefix="/counters", tags=["calling"])
 
@@ -20,3 +25,37 @@ async def call_next(
     db: AsyncSession = Depends(get_db),
 ):
     return await calling_service.call_next(db, account, counter_id, body.finishes)
+
+
+@router.post("/{counter_id}/call", response_model=CalledEntryResponse | None)
+async def call_client(
+    counter_id: uuid.UUID,
+    body: CallRequest,
+    account: Account = Depends(current_account),
+    db: AsyncSession = Depends(get_db),
+):
+    return await calling_service.call_client(
+        db, account, counter_id, body.entry_id, body.finishes
+    )
+
+
+@router.post("/{counter_id}/no-show", response_model=CalledEntryResponse)
+async def mark_no_show(
+    counter_id: uuid.UUID,
+    body: EntryRequest,
+    account: Account = Depends(current_account),
+    db: AsyncSession = Depends(get_db),
+):
+    return await called_client_service.mark_no_show(
+        db, account, counter_id, body.entry_id
+    )
+
+
+@router.post("/{counter_id}/put-back", response_model=CalledEntryResponse)
+async def put_back(
+    counter_id: uuid.UUID,
+    body: EntryRequest,
+    account: Account = Depends(current_account),
+    db: AsyncSession = Depends(get_db),
+):
+    return await called_client_service.put_back(db, account, counter_id, body.entry_id)
