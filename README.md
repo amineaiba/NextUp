@@ -35,6 +35,10 @@ The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=fals
 | PATCH | `/services/{service_id}` | owner renames a service |
 | GET, POST | `/services/{service_id}/counters` | list counters, owner creates one |
 | PATCH | `/counters/{counter_id}` | owner renames a counter, turns it off or on |
+| POST | `/staff/invites` | owner gets a one-time invite token, valid 7 days |
+| POST | `/staff/invites/accept` | new staff creates an account with the token and is logged in |
+| GET | `/staff` | owner lists staff |
+| DELETE | `/staff/{account_id}` | owner removes a staff member |
 | POST | `/queues/{queue_id}/join` | client joins, gets a position |
 | POST | `/queues/{queue_id}/call-next` | staff calls next person to a counter |
 | POST | `/entries/{entry_id}/done` | staff marks the person served |

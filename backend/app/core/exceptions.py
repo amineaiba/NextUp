@@ -60,6 +60,21 @@ class BadCredentials(AppError):
     detail = "Wrong email or password"
 
 
+class InviteNotFound(AppError):
+    status_code = 404
+    detail = "Invite not found"
+
+
+class StaffNotFound(AppError):
+    status_code = 404
+    detail = "Staff member not found"
+
+
+class OwnerNotRemovable(AppError):
+    status_code = 409
+    detail = "An owner cannot be removed"
+
+
 class ServiceNotFound(AppError):
     status_code = 404
     detail = "Service not found"

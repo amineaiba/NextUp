@@ -1,6 +1,7 @@
-from fastapi import Cookie, Depends
+from fastapi import Cookie, Depends, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.db import get_db
 from app.core.exceptions import NotLoggedIn, OwnerOnly
 from app.models import Account
@@ -8,6 +9,18 @@ from app.models.enums import AccountRole
 from app.services import session_service
 
 SESSION_COOKIE = "session"
+_MAX_AGE = int(session_service.SESSION_LIFETIME.total_seconds())
+
+
+def set_session_cookie(response: Response, token: str, max_age: int = _MAX_AGE) -> None:
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=max_age,
+        httponly=True,
+        samesite="lax",
+        secure=settings.cookie_secure,
+    )
 
 
 async def current_account(

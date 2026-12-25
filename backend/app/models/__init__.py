@@ -2,6 +2,7 @@ from app.models.account import Account
 from app.models.base import Base
 from app.models.business import Business
 from app.models.counter import Counter
+from app.models.invite import Invite
 from app.models.login_session import LoginSession
 from app.models.queue import Queue
 from app.models.queue_entry import QueueEntry
@@ -13,6 +14,7 @@ __all__ = [
     "Base",
     "Business",
     "Counter",
+    "Invite",
     "LoginSession",
     "Queue",
     "QueueEntry",

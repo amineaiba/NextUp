@@ -3,14 +3,14 @@ import uuid
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.enums import AccountRole
-from app.schemas.fields import Name
+from app.schemas.fields import Name, Password
 
 
 class SignupRequest(BaseModel):
     business_name: Name
     name: Name
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: Password
 
 
 class LoginRequest(BaseModel):
