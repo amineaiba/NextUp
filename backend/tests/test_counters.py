@@ -36,7 +36,12 @@ async def test_owner_creates_and_lists_counters_of_a_service(
     first = await _create(client, service_id, "Room 1")
     await _create(client, other_service_id, "Scanner")
 
-    assert second == {"id": second["id"], "label": "Room 2", "is_active": True}
+    assert second == {
+        "id": second["id"],
+        "label": "Room 2",
+        "is_active": True,
+        "held_by": None,
+    }
     assert await _list(client, service_id) == [first, second]
 
 

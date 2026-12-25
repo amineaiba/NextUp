@@ -26,9 +26,17 @@ class CounterChanges(BaseModel):
     is_active: bool | None = None
 
 
+class HolderResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+
+
 class CounterResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     label: str
     is_active: bool
+    held_by: HolderResponse | None

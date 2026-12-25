@@ -9,7 +9,7 @@ from app.core import security
 from app.core.exceptions import InviteNotFound, OwnerNotRemovable, StaffNotFound
 from app.models import Account, Invite, LoginSession
 from app.models.enums import AccountRole
-from app.services import account_service, session_service
+from app.services import account_service, counter_service, session_service
 
 INVITE_LIFETIME = timedelta(days=7)
 
@@ -71,6 +71,7 @@ async def list_staff(db: AsyncSession, business_id: uuid.UUID) -> list[Account]:
 async def remove_staff(
     db: AsyncSession, business_id: uuid.UUID, account_id: uuid.UUID
 ) -> None:
+    await counter_service.lock_holds(db, business_id)
     stmt = select(Account).where(
         Account.id == account_id, Account.business_id == business_id
     )
@@ -81,5 +82,6 @@ async def remove_staff(
         raise OwnerNotRemovable
     # The row stays: the event log points at it.
     account.is_active = False
+    await counter_service.free_counters(db, account.id)
     await db.execute(delete(LoginSession).where(LoginSession.account_id == account.id))
     await db.commit()
