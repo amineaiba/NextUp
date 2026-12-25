@@ -39,8 +39,13 @@ The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=fals
 | POST | `/staff/invites/accept` | new staff creates an account with the token and is logged in |
 | GET | `/staff` | owner lists staff |
 | DELETE | `/staff/{account_id}` | owner removes a staff member |
+| POST | `/services/{service_id}/queue` | staff opens a queue, it ends by itself after 24 hours |
+| GET | `/services/{service_id}/queue` | the open or stopped queue of a service |
+| POST | `/queues/{queue_id}/stop` | no new clients, staff still call those waiting |
+| POST | `/queues/{queue_id}/reopen` | a stopped queue takes clients again |
+| POST | `/queues/{queue_id}/end` | the queue is over for good |
 | POST | `/queues/{queue_id}/join` | client joins, gets a position |
 | POST | `/queues/{queue_id}/call-next` | staff calls next person to a counter |
 | POST | `/entries/{entry_id}/done` | staff marks the person served |
-| GET | `/entries/{entry_id}/position` | client polls their status and how many people are ahead |
+| GET | `/entries/{entry_id}/position` | client polls their status, the queue state and how many people are ahead |
 | GET | `/health` | liveness check |

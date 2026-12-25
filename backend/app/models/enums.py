@@ -10,7 +10,8 @@ class AccountRole(StrEnum):
 
 class QueueStatus(StrEnum):
     OPEN = "open"
-    CLOSED = "closed"
+    STOPPED = "stopped"
+    ENDED = "ended"
 
 
 class EntryStatus(StrEnum):

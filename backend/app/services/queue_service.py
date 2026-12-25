@@ -15,17 +15,18 @@ from app.core.exceptions import (
 )
 from app.models import Counter, Queue, QueueEntry
 from app.models.enums import EntryStatus, QueueEventType, QueueStatus
-from app.services import event_service
+from app.services import event_service, queue_session_service
 
 
 @dataclass(frozen=True)
 class EntryPosition:
     """What a waiting client sees when they poll: their ticket number, their
-    state, and how many people are still in front of them."""
+    state, the queue's state, and how many people are still in front of them."""
 
     id: uuid.UUID
     position: int
     status: EntryStatus
+    queue_status: QueueStatus
     people_ahead: int
 
 
@@ -34,7 +35,11 @@ async def join_queue(db: AsyncSession, queue_id: uuid.UUID, email: str) -> Queue
     # can never be handed the same position.
     stmt = (
         update(Queue)
-        .where(Queue.id == queue_id, Queue.status == QueueStatus.OPEN)
+        .where(
+            Queue.id == queue_id,
+            Queue.status == QueueStatus.OPEN,
+            queue_session_service.WITHIN_LIFETIME,
+        )
         .values(next_position=Queue.next_position + 1)
         .returning(Queue.next_position)
         .execution_options(synchronize_session=False)
@@ -75,6 +80,7 @@ async def call_next(
     )
     if (await db.execute(counter_stmt)).scalar_one_or_none() is None:
         raise CounterNotFound
+    await queue_session_service.require_live(db, queue_id)
 
     # Guarded queue-pop: lock the oldest waiting row, skip rows already locked
     # by a concurrent call-next on another counter, then update it in the same
@@ -110,6 +116,9 @@ async def mark_done(db: AsyncSession, entry_id: uuid.UUID) -> QueueEntry:
         .where(
             QueueEntry.id == entry_id,
             QueueEntry.status.in_([EntryStatus.CALLED, EntryStatus.SERVING]),
+            QueueEntry.queue_id.in_(
+                select(Queue.id).where(queue_session_service.IS_LIVE)
+            ),
         )
         .values(status=EntryStatus.DONE, done_at=func.now())
         .returning(QueueEntry)
@@ -155,5 +164,6 @@ async def get_position(db: AsyncSession, entry_id: uuid.UUID) -> EntryPosition:
         id=entry.id,
         position=entry.position,
         status=entry.status,
+        queue_status=await queue_session_service.read_status(db, entry.queue_id),
         people_ahead=people_ahead,
     )

@@ -1,6 +1,5 @@
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable
-from datetime import date
 
 import pytest
 import pytest_asyncio
@@ -49,6 +48,9 @@ async def client() -> AsyncGenerator[AsyncClient, None]:
         yield http
 
     async with async_session() as db:
+        # Queues first: queue_entries.counter_id has no ON DELETE rule.
+        services = select(Service.id).where(Service.business_id.in_(business_ids))
+        await db.execute(delete(Queue).where(Queue.service_id.in_(services)))
         await db.execute(delete(Business).where(Business.id.in_(business_ids)))
         await db.commit()
     await engine.dispose()
@@ -122,9 +124,7 @@ async def open_queue(session: AsyncSession) -> AsyncGenerator[Queue, None]:
     session.add(Service(id=service_id, name="General Checkup", business_id=business_id))
     await session.commit()
 
-    queue = Queue(
-        id=queue_id, status=QueueStatus.OPEN, date=date.today(), service_id=service_id
-    )
+    queue = Queue(id=queue_id, status=QueueStatus.OPEN, service_id=service_id)
     session.add(queue)
     session.add(Counter(label="Counter A", service_id=service_id))
     await session.commit()
