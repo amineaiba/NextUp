@@ -4,7 +4,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project state
 
-The backend works. The web app in `frontend/` has its base and the client's join screen. `docs/roadmap.md` has the steps and their status.
+The backend and the web app in `frontend/` work (roadmap steps 1 to 6), and nothing is online yet. `docs/roadmap.md` has the steps and their status.
 
 Read `docs/architecture-essentials.md` first in a new session. `docs/architecture.md` is the full reference: the code as it is today, plus the rules we decided but did not build yet (section 6). These three files are gitignored (local only). In a git worktree, read them from the main checkout. `GLOSSARY.md` and `docs/adr/` are in git.
 
