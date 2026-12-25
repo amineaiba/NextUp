@@ -9,7 +9,12 @@ from app.core.db import async_session
 from app.core.exceptions import EntryNotActive
 from app.models import Queue, QueueEntry, QueueEvent
 from app.models.enums import EntryStatus, QueueEventType
-from app.services import calling_service, counter_service, entry_service
+from app.services import (
+    calling_service,
+    counter_service,
+    joining_service,
+    leaving_service,
+)
 from tests.conftest import SignUpOwner
 from tests.room import add_staff, entry_state, join, press_next, set_up_room
 
@@ -77,14 +82,14 @@ async def test_ten_leaves_wait_for_a_next_that_already_started(
     (account,) = await add_staff(session, open_queue, 1)
     async with async_session() as db:
         await counter_service.hold(db, account, counter_id, False)
-        entry, _ = await entry_service.join_queue(
+        entry, _ = await joining_service.join_queue(
             db, open_queue.id, "Lina", str(uuid.uuid4()), str(uuid.uuid4())
         )
         await calling_service.call_next(db, account, counter_id, None)
 
     async def leave() -> None:
         async with async_session() as db:
-            await entry_service.leave_queue(db, entry.id)
+            await leaving_service.leave_queue(db, entry.id)
 
     async with async_session() as calling:
         # Next has the counter but has not finished the client yet.

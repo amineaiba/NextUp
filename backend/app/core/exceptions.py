@@ -91,6 +91,11 @@ class EntryNotActive(AppError):
     detail = "You are not in this queue any more"
 
 
+class CannotRemove(AppError):
+    status_code = 409
+    detail = "This client cannot be removed"
+
+
 class EmailTaken(AppError):
     status_code = 409
     detail = "This email already has an account"

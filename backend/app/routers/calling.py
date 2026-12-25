@@ -6,18 +6,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_db
 from app.models import Account
 from app.routers.deps import current_account
-from app.schemas.calling import (
-    CalledEntryResponse,
-    CallRequest,
-    EntryRequest,
-    NextRequest,
-)
+from app.schemas.calling import CallRequest, EntryRequest, NextRequest
+from app.schemas.entry import StaffEntryResponse
 from app.services import called_client_service, calling_service
 
 router = APIRouter(prefix="/counters", tags=["calling"])
 
 
-@router.post("/{counter_id}/next", response_model=CalledEntryResponse | None)
+@router.post("/{counter_id}/next", response_model=StaffEntryResponse | None)
 async def call_next(
     counter_id: uuid.UUID,
     body: NextRequest,
@@ -27,7 +23,7 @@ async def call_next(
     return await calling_service.call_next(db, account, counter_id, body.finishes)
 
 
-@router.post("/{counter_id}/call", response_model=CalledEntryResponse | None)
+@router.post("/{counter_id}/call", response_model=StaffEntryResponse | None)
 async def call_client(
     counter_id: uuid.UUID,
     body: CallRequest,
@@ -39,7 +35,7 @@ async def call_client(
     )
 
 
-@router.post("/{counter_id}/no-show", response_model=CalledEntryResponse)
+@router.post("/{counter_id}/no-show", response_model=StaffEntryResponse)
 async def mark_no_show(
     counter_id: uuid.UUID,
     body: EntryRequest,
@@ -51,7 +47,7 @@ async def mark_no_show(
     )
 
 
-@router.post("/{counter_id}/put-back", response_model=CalledEntryResponse)
+@router.post("/{counter_id}/put-back", response_model=StaffEntryResponse)
 async def put_back(
     counter_id: uuid.UUID,
     body: EntryRequest,
