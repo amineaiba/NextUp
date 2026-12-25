@@ -38,6 +38,12 @@ async def log_in(db: AsyncSession, email: str, password: str) -> tuple[Account, 
     if account is None or not matches or not account.is_active:
         raise BadCredentials
 
+    await db.execute(
+        delete(LoginSession).where(
+            LoginSession.account_id == account.id,
+            LoginSession.expires_at <= func.now(),
+        )
+    )
     token = start_session(db, account.id)
     await db.commit()
     return account, token

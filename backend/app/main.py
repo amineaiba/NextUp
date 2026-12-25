@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.core.db import engine
 from app.core.exceptions import AppError
 from app.core.logging import setup_logging
-from app.routers import auth, queues, setup
+from app.routers import auth, queues, setup, staff
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -27,6 +27,7 @@ app = FastAPI(title="Virtual Queue", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(queues.router)
 app.include_router(setup.router)
+app.include_router(staff.router)
 
 
 @app.exception_handler(AppError)
