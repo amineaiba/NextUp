@@ -21,10 +21,16 @@ uvicorn app.main:app --reload
 
 Docs at `http://localhost:8000/docs`.
 
+The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=false`.
+
 ## Endpoints
 
 | Method | Path | What |
 |---|---|---|
+| POST | `/auth/signup` | owner creates a business and is logged in |
+| POST | `/auth/login` | log in |
+| POST | `/auth/logout` | log out |
+| GET | `/auth/me` | who is logged in |
 | POST | `/queues/{queue_id}/join` | client joins, gets a position |
 | POST | `/queues/{queue_id}/call-next` | staff calls next person to a counter |
 | POST | `/entries/{entry_id}/done` | staff marks the person served |

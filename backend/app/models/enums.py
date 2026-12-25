@@ -3,6 +3,11 @@ from enum import StrEnum
 from sqlalchemy import Enum as SAEnum
 
 
+class AccountRole(StrEnum):
+    OWNER = "owner"
+    STAFF = "staff"
+
+
 class QueueStatus(StrEnum):
     OPEN = "open"
     CLOSED = "closed"

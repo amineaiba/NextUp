@@ -1,15 +1,19 @@
 import uuid
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from datetime import date
 
 import pytest
 import pytest_asyncio
-from sqlalchemy import select
+from httpx import ASGITransport, AsyncClient, Response
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.db import engine
+from app.core.db import async_session, engine
+from app.main import app
 from app.models import Business, Counter, Queue, Service
 from app.models.enums import QueueStatus
+
+SignUpOwner = Callable[..., Awaitable[dict[str, str]]]
 
 
 @pytest_asyncio.fixture
@@ -22,6 +26,53 @@ async def session() -> AsyncGenerator[AsyncSession, None]:
     # works on the loop that opened it. Drop the pool here, or the next test
     # gets handed a connection from a loop that no longer exists.
     await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def client() -> AsyncGenerator[AsyncClient, None]:
+    """HTTP client on the real app. Deletes the businesses it signed up."""
+    business_ids: list[str] = []
+
+    async def remember_business(response: Response) -> None:
+        if response.url.path == "/auth/signup" and response.status_code == 201:
+            await response.aread()
+            business_ids.append(response.json()["business_id"])
+
+    # https: the client only sends a Secure cookie back over https.
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="https://testserver",
+        event_hooks={"response": [remember_business]},
+    ) as http:
+        yield http
+
+    async with async_session() as db:
+        await db.execute(delete(Business).where(Business.id.in_(business_ids)))
+        await db.commit()
+    await engine.dispose()
+
+
+@pytest.fixture
+def sign_up_owner(client: AsyncClient) -> SignUpOwner:
+    """Sign up a new owner and leave the client logged in as them.
+
+    Returns the account fields plus the password. Keyword arguments replace
+    fields of the request.
+    """
+
+    async def sign_up(**changes: str) -> dict[str, str]:
+        body = {
+            "business_name": "Test Clinic",
+            "name": "Sam Owner",
+            "email": f"{uuid.uuid4()}@test.dev",
+            "password": "correct horse",
+            **changes,
+        }
+        response = await client.post("/auth/signup", json=body)
+        assert response.status_code == 201, response.text
+        return {"password": body["password"], **response.json()}
+
+    return sign_up
 
 
 @pytest_asyncio.fixture
@@ -38,7 +89,7 @@ async def open_queue(session: AsyncSession) -> AsyncGenerator[Queue, None]:
 
     # No relationship() on the models, so the session does not know these rows
     # depend on each other. Commit in FK order by hand instead of one add_all.
-    session.add(Business(id=business_id, name="Test Clinic", email="test@clinic.dev"))
+    session.add(Business(id=business_id, name="Test Clinic"))
     await session.commit()
 
     session.add(Service(id=service_id, name="General Checkup", business_id=business_id))

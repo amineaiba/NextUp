@@ -12,6 +12,7 @@ def add_event(
     queue_id: uuid.UUID,
     entry_id: uuid.UUID | None = None,
     counter_id: uuid.UUID | None = None,
+    account_id: uuid.UUID | None = None,
 ) -> None:
     # No commit: the event must be saved or dropped together with the change.
     db.add(
@@ -20,5 +21,6 @@ def add_event(
             queue_id=queue_id,
             queue_entry_id=entry_id,
             counter_id=counter_id,
+            account_id=account_id,
         )
     )

@@ -9,8 +9,8 @@ DELETE FROM counters;
 DELETE FROM services;
 DELETE FROM businesses;
 
-INSERT INTO businesses (id, name, email) VALUES
-    ('11111111-1111-1111-1111-111111111111', 'Test Clinic', 'owner@testclinic.dev');
+INSERT INTO businesses (id, name) VALUES
+    ('11111111-1111-1111-1111-111111111111', 'Test Clinic');
 
 INSERT INTO services (id, name, business_id) VALUES
     ('22222222-2222-2222-2222-222222222222', 'General Checkup', '11111111-1111-1111-1111-111111111111');
