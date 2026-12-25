@@ -35,7 +35,7 @@ async def _busy_queue(client: AsyncClient) -> dict[str, str]:
 
 
 async def _queue_state(client: AsyncClient, entry_id: str) -> str:
-    return (await client.get(f"/entries/{entry_id}/position")).json()["queue_status"]
+    return (await client.get(f"/public/entries/{entry_id}")).json()["queue_status"]
 
 
 async def test_the_position_answer_follows_the_queue_state(
@@ -65,8 +65,9 @@ async def test_a_queue_older_than_24_hours_is_ended_everywhere(
     assert await _queue_state(client, ids["waiting"]) == "ended"
     live = await client.get(f"/services/{ids['service']}/queue")
     assert live.status_code == 404
+    client.cookies.delete("phone")
     joined = await client.post(
-        f"/queues/{ids['queue']}/join", json={"email": "late@test.dev"}
+        f"/public/queues/{ids['queue']}/join", json={"name": "Late"}
     )
     assert joined.status_code == 404
     for action in ("stop", "reopen", "end"):
@@ -108,7 +109,8 @@ async def test_opening_after_an_expired_queue_records_that_it_ended(
     )
     async with async_session() as db:
         assert (await db.execute(ended)).all() == [(None,)]
+    client.cookies.delete("phone")
     joined = await client.post(
-        f"/queues/{opened.json()['id']}/join", json={"email": "first@test.dev"}
+        f"/public/queues/{opened.json()['id']}/join", json={"name": "First"}
     )
     assert joined.json()["ticket_number"] == 1

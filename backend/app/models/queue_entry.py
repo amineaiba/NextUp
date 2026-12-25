@@ -24,18 +24,25 @@ class QueueEntry(Base):
             "queue_id", "ticket_number", name="uq_queue_entries_queue_ticket"
         ),
         UniqueConstraint("queue_id", "place", name="uq_queue_entries_queue_place"),
-        UniqueConstraint("queue_id", "email", name="uq_queue_entries_queue_email"),
+        # One active entry per phone in a queue. Staff-added entries have no phone.
+        Index(
+            "uq_queue_entries_active_phone",
+            "queue_id",
+            "phone_hash",
+            unique=True,
+            postgresql_where=text("status IN ('waiting', 'called')"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
-    email: Mapped[str]
+    name: Mapped[str]
+    phone_hash: Mapped[str | None]
     ticket_number: Mapped[int]
     place: Mapped[int]
     status: Mapped[EntryStatus] = mapped_column(db_enum(EntryStatus, "entry_status"))
     no_show_count: Mapped[int] = mapped_column(default=0, server_default=text("0"))
-    push_subscription: Mapped[str | None]
     joined_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

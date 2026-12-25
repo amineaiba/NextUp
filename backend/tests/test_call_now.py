@@ -80,6 +80,29 @@ async def test_a_client_who_cannot_be_called_leaves_the_current_one_unfinished(
     assert await place(client, stranger) == (1, "waiting", 0)
 
 
+async def test_an_out_client_who_joined_again_cannot_be_called_on_the_old_entry(
+    client: AsyncClient, sign_up_owner: SignUpOwner
+):
+    await sign_up_owner()
+    ids = await set_up_room(client)
+    old = await join(client, ids["queue"])
+    for _ in range(2):
+        await press_next(client, ids["counter"], None)
+        await press(client, ids["counter"], "no-show", entry_id=old)
+    rejoined = await client.post(
+        f"/public/queues/{ids['queue']}/join", json={"name": "Lina"}
+    )
+    current = await join(client, ids["queue"])
+    await _call(client, ids["counter"], current, None)
+
+    refused = await _call(client, ids["counter"], old, current)
+
+    assert refused == (409, "This client already has a new place in the queue")
+    assert await place(client, old) == (1, "no_show", 0)
+    assert await place(client, rejoined.json()["id"]) == (2, "waiting", 0)
+    assert await place(client, current) == (3, "called", 0)
+
+
 async def test_call_now_needs_a_live_queue(
     client: AsyncClient, sign_up_owner: SignUpOwner
 ):

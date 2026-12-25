@@ -24,8 +24,12 @@ PEOPLE = 10
 async def _join(queue_id: uuid.UUID, count: int) -> list[uuid.UUID]:
     async with async_session() as db:
         return [
-            (await entry_service.join_queue(db, queue_id, f"p{number}@test.dev")).id
-            for number in range(count)
+            (
+                await entry_service.join_queue(
+                    db, queue_id, "Lina", str(uuid.uuid4()), str(uuid.uuid4())
+                )
+            )[0].id
+            for _ in range(count)
         ]
 
 

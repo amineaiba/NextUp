@@ -44,10 +44,10 @@ async def set_up_room(client: AsyncClient) -> dict[str, str]:
     return ids
 
 
-async def join(client: AsyncClient, queue_id: str) -> str:
-    response = await client.post(
-        f"/queues/{queue_id}/join", json={"email": f"{uuid.uuid4()}@test.dev"}
-    )
+async def join(client: AsyncClient, queue_id: str, name: str = "Lina") -> str:
+    # Without its phone cookie the client is a new phone, so it gets a new entry.
+    client.cookies.delete("phone")
+    response = await client.post(f"/public/queues/{queue_id}/join", json={"name": name})
     assert response.status_code == 201, response.text
     return response.json()["id"]
 
@@ -73,10 +73,10 @@ async def press_next(
 
 
 async def entry_state(client: AsyncClient, entry_id: str) -> str:
-    return (await client.get(f"/entries/{entry_id}/position")).json()["status"]
+    return (await client.get(f"/public/entries/{entry_id}")).json()["status"]
 
 
 async def place(client: AsyncClient, entry_id: str) -> tuple[int, str, int]:
     """The ticket number, the state and the people ahead, as the client sees them."""
-    seen = (await client.get(f"/entries/{entry_id}/position")).json()
+    seen = (await client.get(f"/public/entries/{entry_id}")).json()
     return seen["ticket_number"], seen["status"], seen["people_ahead"]

@@ -61,6 +61,11 @@ class CounterNotHeld(AppError):
     detail = "You do not hold this counter"
 
 
+class BusinessNotFound(AppError):
+    status_code = 404
+    detail = "Business not found"
+
+
 class NotAtCounter(AppError):
     status_code = 409
     detail = "This client is not at your counter"
@@ -71,14 +76,19 @@ class CannotCall(AppError):
     detail = "This client cannot be called"
 
 
-class AlreadyInQueue(AppError):
+class AlreadyHasNewPlace(AppError):
     status_code = 409
-    detail = "This email is already in this queue"
+    detail = "This client already has a new place in the queue"
 
 
 class EntryNotFound(AppError):
     status_code = 404
     detail = "Entry not found"
+
+
+class EntryNotActive(AppError):
+    status_code = 409
+    detail = "You are not in this queue any more"
 
 
 class EmailTaken(AppError):

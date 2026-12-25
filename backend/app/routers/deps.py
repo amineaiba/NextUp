@@ -10,17 +10,27 @@ from app.services import session_service
 
 SESSION_COOKIE = "session"
 _MAX_AGE = int(session_service.SESSION_LIFETIME.total_seconds())
+PHONE_COOKIE = "phone"
+_PHONE_MAX_AGE = 365 * 24 * 60 * 60
 
 
-def set_session_cookie(response: Response, token: str, max_age: int = _MAX_AGE) -> None:
+def _set_cookie(response: Response, name: str, value: str, max_age: int) -> None:
     response.set_cookie(
-        SESSION_COOKIE,
-        token,
+        name,
+        value,
         max_age=max_age,
         httponly=True,
         samesite="lax",
         secure=settings.cookie_secure,
     )
+
+
+def set_session_cookie(response: Response, token: str, max_age: int = _MAX_AGE) -> None:
+    _set_cookie(response, SESSION_COOKIE, token, max_age)
+
+
+def set_phone_cookie(response: Response, token: str) -> None:
+    _set_cookie(response, PHONE_COOKIE, token, _PHONE_MAX_AGE)
 
 
 def client_address(request: Request) -> str:

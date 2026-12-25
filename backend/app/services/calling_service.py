@@ -3,9 +3,10 @@
 import uuid
 
 from sqlalchemy import ColumnElement, func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import CannotCall, NoLiveQueue
+from app.core.exceptions import AlreadyHasNewPlace, CannotCall, NoLiveQueue
 from app.models import Account, QueueEntry
 from app.models.enums import EntryStatus, QueueEventType
 from app.services import counter_service, event_service, queue_session_service
@@ -54,15 +55,20 @@ async def call_client(
     if current is not None:
         await _finish(db, account, current)
     # One conditional UPDATE: of two counters calling one client, only one matches.
-    called = await _mark_called(
-        db,
-        account,
-        counter_id,
-        QueueEventType.CALLED_OUT_OF_ORDER,
-        QueueEntry.id == entry_id,
-        QueueEntry.queue_id == queue_id,
-        QueueEntry.status.in_([EntryStatus.WAITING, EntryStatus.NO_SHOW]),
-    )
+    try:
+        called = await _mark_called(
+            db,
+            account,
+            counter_id,
+            QueueEventType.CALLED_OUT_OF_ORDER,
+            QueueEntry.id == entry_id,
+            QueueEntry.queue_id == queue_id,
+            QueueEntry.status.in_([EntryStatus.WAITING, EntryStatus.NO_SHOW]),
+        )
+    except IntegrityError as exc:
+        # The one rule this update can break: one active entry per phone.
+        await db.rollback()
+        raise AlreadyHasNewPlace from exc
     if called is None:
         # Nothing is committed, so the current client is not finished either.
         raise CannotCall
