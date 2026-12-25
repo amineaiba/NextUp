@@ -38,3 +38,23 @@ class AlreadyInQueue(AppError):
 class EntryNotFound(AppError):
     status_code = 404
     detail = "Entry not found"
+
+
+class EmailTaken(AppError):
+    status_code = 409
+    detail = "This email already has an account"
+
+
+class NotLoggedIn(AppError):
+    status_code = 401
+    detail = "Not logged in"
+
+
+class OwnerOnly(AppError):
+    status_code = 403
+    detail = "Only the owner can do this"
+
+
+class BadCredentials(AppError):
+    status_code = 401
+    detail = "Wrong email or password"

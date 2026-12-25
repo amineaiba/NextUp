@@ -18,7 +18,6 @@ class Business(Base):
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
     name: Mapped[str]
-    email: Mapped[str]
     # server_default: DB writes the timestamp, so it is right even on raw SQL inserts.
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.core.db import engine
 from app.core.exceptions import AppError
 from app.core.logging import setup_logging
-from app.routers import queues
+from app.routers import auth, queues
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -22,6 +22,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 
 app = FastAPI(title="Virtual Queue", lifespan=lifespan)
+app.include_router(auth.router)
 app.include_router(queues.router)
 
 

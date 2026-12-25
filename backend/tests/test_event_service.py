@@ -12,8 +12,8 @@ from app.core.exceptions import (
     EntryNotCallable,
     NoOneWaiting,
 )
-from app.models import Queue, QueueEntry, QueueEvent
-from app.models.enums import QueueEventType
+from app.models import Account, Queue, QueueEntry, QueueEvent, Service
+from app.models.enums import AccountRole, QueueEventType
 from app.services import event_service, queue_service
 
 
@@ -143,3 +143,32 @@ async def test_database_accepts_every_event_type(
     await session.commit()
 
     assert len(await _events(open_queue.id)) == 13
+
+
+async def test_event_outlives_the_account_that_made_it(
+    session: AsyncSession, open_queue: Queue, unique_email: str
+):
+    service = await session.get(Service, open_queue.service_id)
+    account = Account(
+        business_id=service.business_id,
+        name="Sam",
+        email=unique_email,
+        password_hash="unused",
+        role=AccountRole.STAFF,
+    )
+    session.add(account)
+    await session.commit()
+    saved_account = select(QueueEvent.account_id).where(
+        QueueEvent.queue_id == open_queue.id
+    )
+
+    event_service.add_event(
+        session, QueueEventType.QUEUE_OPENED, open_queue.id, account_id=account.id
+    )
+    await session.commit()
+    assert await session.scalar(saved_account) == account.id
+
+    await session.delete(account)
+    await session.commit()
+    async with async_session() as db:
+        assert (await db.execute(saved_account)).all() == [(None,)]
