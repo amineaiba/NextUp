@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import async_session
 from app.models import Account, Queue, QueueEntry, QueueEvent, Service
 from app.models.enums import AccountRole, QueueEventType
-from app.services import entry_service, event_service
+from app.services import event_service, joining_service
 
 
 async def _events(queue_id: uuid.UUID) -> list[tuple]:
@@ -23,7 +23,7 @@ async def _events(queue_id: uuid.UUID) -> list[tuple]:
 
 
 async def _join(db: AsyncSession, queue_id: uuid.UUID, phone: str) -> QueueEntry:
-    entry, _ = await entry_service.join_queue(
+    entry, _ = await joining_service.join_queue(
         db, queue_id, "Lina", phone, str(uuid.uuid4())
     )
     return entry

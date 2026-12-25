@@ -8,7 +8,12 @@ from app.core.db import get_db
 from app.routers.deps import PHONE_COOKIE, client_address, set_phone_cookie
 from app.schemas.business_page import BusinessPage
 from app.schemas.entry import EntryResponse, JoinRequest, PlaceResponse
-from app.services import business_page_service, entry_service
+from app.services import (
+    business_page_service,
+    joining_service,
+    leaving_service,
+    place_service,
+)
 
 # No login: an unguessable ID is what gives access.
 router = APIRouter(prefix="/public", tags=["public"])
@@ -38,7 +43,7 @@ async def join_queue(
     db: AsyncSession = Depends(get_db),
 ):
     token = phone or security.create_token()
-    entry, created = await entry_service.join_queue(
+    entry, created = await joining_service.join_queue(
         db, queue_id, body.name, token, address
     )
     if not created:
@@ -50,9 +55,9 @@ async def join_queue(
 
 @router.get("/entries/{entry_id}", response_model=PlaceResponse)
 async def get_place(entry_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    return await entry_service.get_place(db, entry_id)
+    return await place_service.get_place(db, entry_id)
 
 
 @router.post("/entries/{entry_id}/leave", response_model=EntryResponse)
 async def leave_queue(entry_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    return await entry_service.leave_queue(db, entry_id)
+    return await leaving_service.leave_queue(db, entry_id)

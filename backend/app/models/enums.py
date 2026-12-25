@@ -23,6 +23,10 @@ class EntryStatus(StrEnum):
     REMOVED = "removed"
 
 
+# Still in the queue. One phone has one of these per queue.
+ACTIVE_STATUSES = (EntryStatus.WAITING, EntryStatus.CALLED)
+
+
 class QueueEventType(StrEnum):
     QUEUE_OPENED = "queue_opened"
     QUEUE_STOPPED = "queue_stopped"

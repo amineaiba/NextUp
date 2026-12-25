@@ -31,7 +31,7 @@ app/workers/  Celery tasks (not built yet — folder exists, empty)
 tests/
 ```
 
-**Hard rule:** routers never touch the DB directly. Router → service function → models → plain data → router wraps in schema. The atomic join logic lives in exactly one place (`entry_service.py`), callable from a route today and a retry job later.
+**Hard rule:** routers never touch the DB directly. Router → service function → models → plain data → router wraps in schema. The atomic join logic lives in exactly one place (`joining_service.py`), callable from a route today and a retry job later.
 
 ## Critical correctness point (the L8 lesson — do not get wrong)
 
@@ -56,7 +56,7 @@ v1 excludes: appointments, client accounts/history, SMS, waiting time estimate, 
 
 See `docs/roadmap.md` for the 8 steps with their real status — update it there, not here, so it doesn't go stale twice.
 
-The atomic join test in `tests/test_entry_service.py` comes first among tests.
+The atomic join test in `tests/test_joining_service.py` comes first among tests.
 
 ## Stack notes
 

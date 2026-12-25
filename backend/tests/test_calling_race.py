@@ -13,7 +13,7 @@ from app.models.enums import EntryStatus, QueueStatus
 from app.services import (
     calling_service,
     counter_service,
-    entry_service,
+    joining_service,
     queue_session_service,
 )
 from tests.room import add_staff
@@ -25,7 +25,7 @@ async def _join(queue_id: uuid.UUID, count: int) -> list[uuid.UUID]:
     async with async_session() as db:
         return [
             (
-                await entry_service.join_queue(
+                await joining_service.join_queue(
                     db, queue_id, "Lina", str(uuid.uuid4()), str(uuid.uuid4())
                 )
             )[0].id
