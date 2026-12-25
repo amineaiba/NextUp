@@ -7,6 +7,7 @@ from app.models.login_session import LoginSession
 from app.models.queue import Queue
 from app.models.queue_entry import QueueEntry
 from app.models.queue_event import QueueEvent
+from app.models.rate_limit_hit import RateLimitHit
 from app.models.service import Service
 
 __all__ = [
@@ -19,5 +20,6 @@ __all__ = [
     "Queue",
     "QueueEntry",
     "QueueEvent",
+    "RateLimitHit",
     "Service",
 ]

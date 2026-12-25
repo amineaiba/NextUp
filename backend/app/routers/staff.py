@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_db
 from app.models import Account
-from app.routers.deps import current_owner, set_session_cookie
+from app.routers.deps import client_address, current_owner, set_session_cookie
 from app.schemas.auth import AccountResponse
 from app.schemas.staff import AcceptInviteRequest, InviteResponse
 from app.services import staff_service
@@ -22,10 +22,13 @@ async def create_invite(
 
 @router.post("/invites/accept", response_model=AccountResponse, status_code=201)
 async def accept_invite(
-    body: AcceptInviteRequest, response: Response, db: AsyncSession = Depends(get_db)
+    body: AcceptInviteRequest,
+    response: Response,
+    address: str = Depends(client_address),
+    db: AsyncSession = Depends(get_db),
 ):
     account, token = await staff_service.accept_invite(
-        db, body.token, body.name, body.email, body.password
+        db, body.token, body.name, body.email, body.password, address
     )
     set_session_cookie(response, token)
     return account

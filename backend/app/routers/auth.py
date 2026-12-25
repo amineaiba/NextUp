@@ -3,7 +3,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_db
 from app.models import Account
-from app.routers.deps import SESSION_COOKIE, current_account, set_session_cookie
+from app.routers.deps import (
+    SESSION_COOKIE,
+    client_address,
+    current_account,
+    set_session_cookie,
+)
 from app.schemas.auth import AccountResponse, LoginRequest, SignupRequest
 from app.services import account_service, session_service
 
@@ -12,10 +17,13 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/signup", response_model=AccountResponse, status_code=201)
 async def sign_up(
-    body: SignupRequest, response: Response, db: AsyncSession = Depends(get_db)
+    body: SignupRequest,
+    response: Response,
+    address: str = Depends(client_address),
+    db: AsyncSession = Depends(get_db),
 ):
     account, token = await account_service.sign_up(
-        db, body.business_name, body.name, body.email, body.password
+        db, body.business_name, body.name, body.email, body.password, address
     )
     set_session_cookie(response, token)
     return account
@@ -23,9 +31,14 @@ async def sign_up(
 
 @router.post("/login", response_model=AccountResponse)
 async def log_in(
-    body: LoginRequest, response: Response, db: AsyncSession = Depends(get_db)
+    body: LoginRequest,
+    response: Response,
+    address: str = Depends(client_address),
+    db: AsyncSession = Depends(get_db),
 ):
-    account, token = await session_service.log_in(db, body.email, body.password)
+    account, token = await session_service.log_in(
+        db, body.email, body.password, address
+    )
     set_session_cookie(response, token)
     return account
 
