@@ -8,7 +8,11 @@ Work in progress.
 
 FastAPI · async SQLAlchemy · PostgreSQL · Alembic
 
+React · Vite · TypeScript · Tailwind
+
 ## Run
+
+The API:
 
 ```bash
 docker compose up -d db
@@ -20,6 +24,16 @@ uvicorn app.main:app --reload
 ```
 
 Docs at `http://localhost:8000/docs`.
+
+The web app, in a second terminal (Node 22):
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+With the dev data, open `http://localhost:5173/b/11111111-1111-1111-1111-111111111111`. The app calls `/api/...` on its own address, and Vite passes it to the API without the `/api`. For an API somewhere else, set `API_URL`. How the code is organized: `frontend/README.md`.
 
 Join, login, sign-up and invite accept are limited per network address (429). Behind a proxy, set uvicorn's `--forwarded-allow-ips` to the proxy's address, or all clients share one limit.
 
