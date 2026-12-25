@@ -1,7 +1,7 @@
 """rate limit hits
 
 Revision ID: c9e2f4a17b36
-Revises: a7d3e9f15c42
+Revises: b4e8c1d27a93
 Create Date: 2026-12-25 00:00:00.000000
 
 """
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = "c9e2f4a17b36"
-down_revision: Union[str, None] = "a7d3e9f15c42"
+down_revision: Union[str, None] = "b4e8c1d27a93"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

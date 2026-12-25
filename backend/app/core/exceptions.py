@@ -41,6 +41,26 @@ class CounterNotFound(AppError):
     detail = "Counter not found"
 
 
+class CounterHeld(AppError):
+    status_code = 409
+    detail = "Someone else holds this counter"
+
+
+class CounterTurnedOff(AppError):
+    status_code = 409
+    detail = "This counter is turned off"
+
+
+class NothingToLeave(AppError):
+    status_code = 409
+    detail = "You do not hold this counter"
+
+
+class CounterNotHeld(AppError):
+    status_code = 403
+    detail = "You do not hold this counter"
+
+
 class NoOneWaiting(AppError):
     status_code = 404
     detail = "No one waiting"

@@ -36,7 +36,9 @@ The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=fals
 | GET, POST | `/services` | list services, owner creates one |
 | PATCH | `/services/{service_id}` | owner renames a service |
 | GET, POST | `/services/{service_id}/counters` | list counters, owner creates one |
-| PATCH | `/counters/{counter_id}` | owner renames a counter, turns it off or on |
+| PATCH | `/counters/{counter_id}` | owner renames a counter, turns it off (which frees it) or on |
+| POST | `/counters/{counter_id}/hold` | hold a counter and free your old one, `take_over` takes it from a colleague |
+| POST | `/counters/{counter_id}/leave` | free the counter you hold |
 | POST | `/staff/invites` | owner gets a one-time invite token, valid 7 days |
 | POST | `/staff/invites/accept` | new staff creates an account with the token and is logged in |
 | GET | `/staff` | owner lists staff |
