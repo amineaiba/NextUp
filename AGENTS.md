@@ -46,7 +46,7 @@ Position *assignment* = strongly consistent. Position *display* while polling = 
 
 ## Data model (full detail in `docs/architecture.md` §2)
 
-`businesses → services → counters` and `services → queues → queue_entries`. `queue_entries.counter_id` set only once called. `queue_events` = append-only audit log, one row per state change — table is migrated but nothing writes to it yet (roadmap step 2). The code still has one queue per day. Step 3 changes that (`docs/adr/0002`). All primary keys are UUID.
+`businesses → services → counters` and `services → queues → queue_entries`. `queue_entries.counter_id` set only once called. `queue_events` = append-only audit log, one row per state change, written by `event_service` in the same transaction as the change. The code still has one queue per day. Step 3 changes that (`docs/adr/0002`). All primary keys are UUID.
 
 ## Scope discipline (decided, not forgotten)
 
