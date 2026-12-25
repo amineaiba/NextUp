@@ -21,6 +21,12 @@ class QueueEvent(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
-    queue_entry_id: Mapped[uuid.UUID] = mapped_column(
+    queue_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("queues.id", ondelete="CASCADE")
+    )
+    queue_entry_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("queue_entries.id", ondelete="CASCADE")
+    )
+    counter_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("counters.id")
     )

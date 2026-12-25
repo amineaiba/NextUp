@@ -18,11 +18,19 @@ class EntryStatus(StrEnum):
 
 
 class QueueEventType(StrEnum):
+    QUEUE_OPENED = "queue_opened"
+    QUEUE_STOPPED = "queue_stopped"
+    QUEUE_REOPENED = "queue_reopened"
+    QUEUE_ENDED = "queue_ended"
     JOINED = "joined"
+    ADDED = "added"
     CALLED = "called"
-    SKIPPED = "skipped"
-    NO_SHOW = "no_show"
+    CALLED_OUT_OF_ORDER = "called_out_of_order"
     DONE = "done"
+    NO_SHOW = "no_show"
+    PUT_BACK = "put_back"
+    LEFT = "left"
+    REMOVED = "removed"
 
 
 def db_enum(enum_cls: type[StrEnum], name: str) -> SAEnum:

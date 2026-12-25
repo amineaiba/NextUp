@@ -14,7 +14,8 @@ from app.core.exceptions import (
     QueueNotOpen,
 )
 from app.models import Counter, Queue, QueueEntry
-from app.models.enums import EntryStatus, QueueStatus
+from app.models.enums import EntryStatus, QueueEventType, QueueStatus
+from app.services import event_service
 
 
 @dataclass(frozen=True)
@@ -50,13 +51,17 @@ async def join_queue(db: AsyncSession, queue_id: uuid.UUID, email: str) -> Queue
         status=EntryStatus.WAITING,
     )
     db.add(entry)
+    # Flush only the entry here, so a failing event insert is never reported
+    # as a duplicate join.
     try:
-        await db.commit()
+        await db.flush()
     except IntegrityError as exc:
         # Rolling back also undoes the position bump above, so a rejected join
         # does not burn a number in the line.
         await db.rollback()
         raise AlreadyInQueue from exc
+    event_service.add_event(db, QueueEventType.JOINED, queue_id, entry.id)
+    await db.commit()
     return entry
 
 
@@ -94,6 +99,7 @@ async def call_next(
     entry = (await db.execute(stmt)).scalar_one_or_none()
     if entry is None:
         raise NoOneWaiting
+    event_service.add_event(db, QueueEventType.CALLED, queue_id, entry.id, counter_id)
     await db.commit()
     return entry
 
@@ -112,6 +118,9 @@ async def mark_done(db: AsyncSession, entry_id: uuid.UUID) -> QueueEntry:
     entry = (await db.execute(stmt)).scalar_one_or_none()
     if entry is None:
         raise EntryNotCallable
+    event_service.add_event(
+        db, QueueEventType.DONE, entry.queue_id, entry.id, entry.counter_id
+    )
     await db.commit()
     return entry
 
