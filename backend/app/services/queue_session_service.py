@@ -1,5 +1,4 @@
 import uuid
-from datetime import timedelta
 
 from sqlalchemy import ColumnElement, and_, case, func, select, update
 from sqlalchemy.exc import IntegrityError
@@ -15,7 +14,8 @@ from app.models import Queue
 from app.models.enums import QueueEventType, QueueStatus
 from app.services import business_rows, event_service
 
-QUEUE_LIFETIME = timedelta(hours=24)
+# Hours, not a day: in a timezone with clock changes, a day can be 23 or 25 hours.
+QUEUE_LIFETIME = func.make_interval(0, 0, 0, 0, 24)
 # Every read and action uses these, so an expired queue needs no background job.
 WITHIN_LIFETIME = Queue.opened_at > func.now() - QUEUE_LIFETIME
 IS_LIVE = and_(Queue.status != QueueStatus.ENDED, WITHIN_LIFETIME)
