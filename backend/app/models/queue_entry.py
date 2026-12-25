@@ -34,6 +34,7 @@ class QueueEntry(Base):
     ticket_number: Mapped[int]
     place: Mapped[int]
     status: Mapped[EntryStatus] = mapped_column(db_enum(EntryStatus, "entry_status"))
+    no_show_count: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     push_subscription: Mapped[str | None]
     joined_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

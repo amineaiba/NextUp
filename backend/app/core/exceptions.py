@@ -61,6 +61,16 @@ class CounterNotHeld(AppError):
     detail = "You do not hold this counter"
 
 
+class NotAtCounter(AppError):
+    status_code = 409
+    detail = "This client is not at your counter"
+
+
+class CannotCall(AppError):
+    status_code = 409
+    detail = "This client cannot be called"
+
+
 class AlreadyInQueue(AppError):
     status_code = 409
     detail = "This email is already in this queue"
