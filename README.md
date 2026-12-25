@@ -21,6 +21,8 @@ uvicorn app.main:app --reload
 
 Docs at `http://localhost:8000/docs`.
 
+Login, sign-up and invite accept are limited per network address (429). Behind a proxy, set uvicorn's `--forwarded-allow-ips` to the proxy's address, or all clients share one limit.
+
 The login cookie is `Secure` by default. For local http, set `COOKIE_SECURE=false`.
 
 ## Endpoints

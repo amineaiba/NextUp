@@ -3,6 +3,7 @@ class AppError(Exception):
 
     status_code = 500
     detail = "Internal error"
+    headers: dict[str, str] | None = None
 
     def __init__(self, detail: str | None = None) -> None:
         if detail is not None:
@@ -118,3 +119,12 @@ class OwnerNotRemovable(AppError):
 class ServiceNotFound(AppError):
     status_code = 404
     detail = "Service not found"
+
+
+class TooManyRequests(AppError):
+    status_code = 429
+    detail = "Too many tries, wait and try again"
+
+    def __init__(self, retry_after: int) -> None:
+        super().__init__()
+        self.headers = {"Retry-After": str(retry_after)}
