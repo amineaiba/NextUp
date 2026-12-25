@@ -31,7 +31,9 @@ async def put_back(
 ) -> QueueEntry:
     """Undo a wrong call: the old place, and no no-show counted."""
     entry = await _require_called_here(db, account, counter_id, entry_id)
-    entry.status = EntryStatus.WAITING
+    # Two no-shows mean they were out before this call, so they go back out.
+    was_out = entry.no_show_count >= 2
+    entry.status = EntryStatus.NO_SHOW if was_out else EntryStatus.WAITING
     await _leave_counter(db, account, entry, QueueEventType.PUT_BACK)
     return entry
 

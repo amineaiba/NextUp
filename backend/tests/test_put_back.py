@@ -76,3 +76,22 @@ async def test_a_put_back_is_logged(client: AsyncClient, sign_up_owner: SignUpOw
     async with async_session() as db:
         events = [tuple(row) for row in await db.execute(stmt)]
     assert events == [(uuid.UUID(ids["counter"]), uuid.UUID(owner["id"]))]
+
+
+async def test_a_client_who_was_out_goes_back_out(
+    client: AsyncClient, sign_up_owner: SignUpOwner
+):
+    await sign_up_owner()
+    ids = await set_up_room(client)
+    counter = ids["counter"]
+    out = await join(client, ids["queue"])
+    await press_next(client, counter, None)
+    await press(client, counter, "no-show", entry_id=out)
+    await press_next(client, counter, None)
+    await press(client, counter, "no-show", entry_id=out)
+    await press(client, counter, "call", entry_id=out, finishes=None)
+
+    put_back = await press(client, counter, "put-back", entry_id=out)
+
+    assert put_back == (200, "no_show")
+    assert await press_next(client, counter, None) == (200, None)
