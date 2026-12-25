@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { expect, test } from 'vitest'
@@ -128,15 +128,39 @@ test('the line closes while the client types: the form and the name stay', async
   expect(await nameField()).toHaveValue('Yacine')
 })
 
-test('an active ticket is offered first, and another line is still possible', async () => {
+test('an active ticket is offered first, then only the other lines', async () => {
   saveEntry('b1', 'e1')
-  fakeServer({ [PAGE]: business(checkup, xray), [TICKET]: { body: place } })
-  openPage()
+  const blood = { id: 's3', name: 'Blood tests', queue_id: 'q3', waiting: 0 }
+  fakeServer({ [PAGE]: business(blood, checkup, xray), [TICKET]: { body: place } })
+  openPage('/b/b1?service=s1')
 
   expect(await heading('You have ticket 5')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Go to my ticket' })).toHaveAttribute('href', '/t/e1')
-  await userEvent.click(screen.getByRole('button', { name: 'Join another line' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Join another line' }))
   expect(await heading('Clinic')).toBeVisible()
+  expect(screen.getByRole('link', { name: 'X-ray 1 waiting' })).toBeVisible()
+  expect(screen.queryByRole('link', { name: /Checkup/ })).not.toBeInTheDocument()
+})
+
+test('an active ticket offers another line only when one is open', async () => {
+  saveEntry('b1', 'e1')
+  let answerPage = (_: ReturnType<typeof business>) => {}
+  const slowPage = new Promise<ReturnType<typeof business>>((resolve) => (answerPage = resolve))
+  const server = fakeServer({ [PAGE]: slowPage, [TICKET]: { body: place } })
+  const anotherLine = () => screen.queryByRole('button', { name: 'Join another line' })
+  const pollNow = () => act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  openPage()
+
+  expect(await heading('You have ticket 5')).toBeVisible()
+  expect(anotherLine()).not.toBeInTheDocument()
+
+  await act(async () => answerPage(business(checkup)))
+  expect(anotherLine()).not.toBeInTheDocument()
+
+  server.answers[PAGE] = business(checkup, xray)
+  await pollNow()
+  await userEvent.click(await screen.findByRole('button', { name: 'Join another line' }))
+  expect(await heading('X-ray')).toBeVisible()
 })
 
 test.each([

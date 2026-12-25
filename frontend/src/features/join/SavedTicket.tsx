@@ -4,7 +4,8 @@ import { MessagePage } from '../../ui/MessagePage'
 
 interface SavedTicketProps {
   ticket: EntryPlace
-  onJoinAnother: () => void
+  /** Missing when no other line is open. */
+  onJoinAnother?: () => void
 }
 
 export function SavedTicket({ ticket, onJoinAnother }: SavedTicketProps) {
@@ -13,9 +14,11 @@ export function SavedTicket({ ticket, onJoinAnother }: SavedTicketProps) {
       title={`You have ticket ${ticket.ticket_number}`}
       action={
         <>
-          <Button look="secondary" onClick={onJoinAnother}>
-            Join another line
-          </Button>
+          {onJoinAnother && (
+            <Button look="secondary" onClick={onJoinAnother}>
+              Join another line
+            </Button>
+          )}
           <ButtonLink to={`/t/${ticket.id}`}>Go to my ticket</ButtonLink>
         </>
       }

@@ -1,20 +1,21 @@
 import { Link } from 'react-router'
-import type { BusinessPage } from '../../api/business'
+import type { OpenService } from '../../api/business'
 import { StaleNotice } from '../../ui/Notice'
 import { Page } from '../../ui/Page'
 
 interface ServiceListProps {
-  page: BusinessPage
+  businessName: string
+  services: OpenService[]
   staleSince: number | null
 }
 
-export function ServiceList({ page, staleSince }: ServiceListProps) {
+export function ServiceList({ businessName, services, staleSince }: ServiceListProps) {
   return (
     <Page>
-      <h1 className="text-headline font-strong">{page.name}</h1>
+      <h1 className="text-headline font-strong">{businessName}</h1>
       <p className="mt-4 mb-6 text-lead">Choose the line you want to join.</p>
       <ul className="-mx-5 space-y-0.5">
-        {page.services.map((service) => (
+        {services.map((service) => (
           <li key={service.id}>
             <Link
               to={`?service=${service.id}`}

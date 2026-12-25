@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
-import { getBusinessPage } from '../../api/business'
+import { getBusinessPage, type OpenService } from '../../api/business'
 import { isUnknown } from '../../api/client'
 import { usePolling } from '../../api/usePolling'
 import { LoadingPage, LoadProblemPage, MessagePage } from '../../ui/MessagePage'
@@ -23,13 +23,23 @@ function JoinFlow({ businessId }: { businessId: string }) {
   )
   const saved = useSavedTicket(businessId)
   const [joinsAnother, setJoinsAnother] = useState(false)
-  const { service, isOpen } = useChosenService(data?.services)
+  const chosen = useChosenService(data?.services)
+  // shortcut: names are not unique, so a second service with this name is hidden too.
+  // Compare IDs when the place answer has the service ID.
+  const isTicketLine = ({ name }: OpenService) => name === saved.ticket?.service_name
+  const lines = data?.services.filter((line) => !isTicketLine(line)) ?? []
+  const service = chosen.service && !isTicketLine(chosen.service) ? chosen.service : null
   // Kept here, so it is still there after a change of line.
   const [name, setName] = useState('')
 
   if (saved.checking) return <LoadingPage />
-  if (saved.ticket && !joinsAnother) {
-    return <SavedTicket ticket={saved.ticket} onJoinAnother={() => setJoinsAnother(true)} />
+  if (saved.ticket && (!joinsAnother || (lines.length === 0 && !service))) {
+    return (
+      <SavedTicket
+        ticket={saved.ticket}
+        onJoinAnother={lines.length > 0 ? () => setJoinsAnother(true) : undefined}
+      />
+    )
   }
   if (isUnknown(error)) {
     return (
@@ -40,7 +50,7 @@ function JoinFlow({ businessId }: { businessId: string }) {
   }
   if (!data) return error ? <LoadProblemPage onRetry={refresh} /> : <LoadingPage />
 
-  const [first, ...others] = data.services
+  const [first, ...others] = lines
   if (service) {
     return (
       <JoinForm
@@ -48,8 +58,8 @@ function JoinFlow({ businessId }: { businessId: string }) {
         businessId={businessId}
         businessName={data.name}
         service={service}
-        isOpen={isOpen}
-        hasOtherLines={data.services.some(({ id }) => id !== service.id)}
+        isOpen={chosen.isOpen}
+        hasOtherLines={lines.some(({ id }) => id !== service.id)}
         name={name}
         onNameChange={setName}
       />
@@ -66,5 +76,11 @@ function JoinFlow({ businessId }: { businessId: string }) {
     )
   }
   if (others.length === 0) return <Navigate replace to={`?service=${first.id}`} />
-  return <ServiceList page={data} staleSince={error ? updatedAt : null} />
+  return (
+    <ServiceList
+      businessName={data.name}
+      services={lines}
+      staleSince={error ? updatedAt : null}
+    />
+  )
 }
