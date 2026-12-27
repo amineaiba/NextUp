@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('./fonts/atkinson-hyperlegible-next.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Room for two columns. A phone on its side is wide too, but not high enough. */
+@custom-variant wide (@media (width >= 48rem) and (height >= 40rem));
+
+@theme {
+  --color-*: initial;
+  --color-paper: #ffffff;
+  --color-floor: #eff1f3;
+  --color-ink: #000000;
+  --color-quiet: #545a61;
+  --color-edge: #848a91;
+  /* "This number is being called now", and nothing else. */
+  --color-signal: #ffc917;
+  --color-danger: #b3261e;
+
+  --font-*: initial;
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.35;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-headline: 2.5rem;
+  --text-headline--line-height: 1.05;
+  --text-headline--letter-spacing: -0.02em;
+
+  --font-weight-*: initial;
+  --font-weight-regular: 400;
+  --font-weight-control: 600;
+  --font-weight-strong: 750;
+
+  --radius-*: initial;
+  --radius-control: 10px;
+  --radius-sheet: 20px;
+
+  --shadow-*: initial;
+
+  --animate-move-up: move-up 250ms ease-out;
+  --animate-fade-away: fade-away 250ms ease-out forwards;
+
+  /* The parent sets how far, in marks and in the width of one. */
+  @keyframes move-up {
+    from {
+      transform: translateX(calc(var(--gone) * var(--slot)));
+    }
+  }
+
+  @keyframes fade-away {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+  }
+
+  /* On the root, so the color also reaches behind the phone's status bar. */
+  html[data-tone='signal'] {
+    background: var(--color-signal);
+  }
+
+  /* The page stays paper until the yellow has covered it. */
+  html[data-rising] {
+    animation: stay-paper 450ms step-end;
+  }
+
+  html[data-rising] body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-signal);
+    transform-origin: bottom;
+    animation: rise 450ms ease-out;
+  }
+
+  body {
+    @apply text-body text-ink;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      transition: none !important;
+    }
+  }
+}
+
+@keyframes stay-paper {
+  from {
+    background: var(--color-paper);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Shows up only when waiting takes long enough to need a word. */
+@utility late {
+  animation: late 0s 500ms backwards;
+}
+
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+}

@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     database_url: str
     log_level: str = "INFO"
+    cookie_secure: bool = True
 
 
 settings = Settings()

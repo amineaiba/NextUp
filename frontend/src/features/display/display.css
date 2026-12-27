@@ -1,0 +1,185 @@
+/* Sizes come from the block (cqi, cqb) and the screen (vh), not from rem:
+   this page is read from across a room, on a screen nobody can zoom or scroll. */
+
+.display {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 100dvh;
+  padding: 1.25rem;
+}
+
+.display-heading {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.display-services {
+  display: grid;
+  gap: 2rem;
+}
+
+.display-block {
+  container-type: inline-size;
+}
+
+.display-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.display-sign {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.5em 4cqi;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+/* A long name takes two lines. */
+.display-name-long {
+  font-size: 0.72em;
+}
+
+.display-band {
+  container-type: size;
+  height: 20cqi;
+  overflow: hidden;
+}
+
+/* The latest call. The second row of the block is the first band. */
+.display-band:first-child {
+  height: 36cqi;
+}
+
+/* One column for numbers and one for counters, at the same spot in every band. */
+.display-band-fill {
+  display: grid;
+  grid-template-columns: 44cqi 1fr;
+  align-items: center;
+  height: 100%;
+  padding-inline: 4cqi 3cqi;
+}
+
+.display-number {
+  margin-inline-start: -0.04em;
+  font-size: min(112cqb, calc(41cqi / (var(--digits) * 0.6)));
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+
+.display-counter {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: clamp(20cqb, calc(49cqi / var(--ems)), var(--tallest));
+  line-height: 1.08;
+}
+
+.display-empty {
+  padding: 1rem 4cqi;
+  font-size: 1.25rem;
+}
+
+.display-hidden {
+  padding-inline: 4cqi;
+  font-size: 1.0625rem;
+}
+
+.display-closed {
+  display: grid;
+  gap: 0.5em;
+  margin-block: auto;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.display-closed :first-child {
+  font-size: 2em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.display-stale {
+  padding: 0.6em 1em;
+  font-size: 1.0625rem;
+}
+
+.display-rise {
+  animation: display-rise 450ms ease-out;
+}
+
+@keyframes display-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* A TV: everything fits on the screen, two services side by side. */
+@media (orientation: landscape) and (min-width: 56rem) {
+  .display {
+    gap: 3vh;
+    height: 100dvh;
+    padding: 3.5vh 2.5vw;
+    overflow: hidden;
+  }
+
+  .display-heading {
+    font-size: 5vh;
+  }
+
+  .display-services {
+    flex: 1;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+    gap: 4vh 2.5vw;
+    min-height: 0;
+  }
+
+  .display-block {
+    container-type: size;
+  }
+
+  .display-block:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  .display-rows {
+    grid-template-rows: auto minmax(0, 2.5fr) repeat(var(--older), minmax(0, 1fr)) auto;
+    gap: 0.7vh;
+    height: 100%;
+  }
+
+  .display-sign {
+    height: min(9vh, 21cqb);
+    padding-block: 0;
+    font-size: min(4.6vh, max(11cqb, 3vh));
+  }
+
+  .display-band,
+  .display-band:first-child {
+    height: auto;
+  }
+
+  .display-empty {
+    padding-block: 3cqb;
+    font-size: min(4.6vh, 11cqb);
+  }
+
+  .display-hidden {
+    grid-row: -2 / -1;
+    font-size: min(3vh, 6.5cqb);
+  }
+
+  .display-closed {
+    font-size: 4.5vh;
+  }
+
+  .display-stale {
+    font-size: 3vh;
+  }
+}
